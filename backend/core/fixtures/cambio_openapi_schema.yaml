@@ -1,0 +1,1552 @@
+openapi: 3.0.3
+info:
+  title: Cambio API
+  version: 1.0.0
+  description: |2
+
+    ### Overview
+    The Cambio API allows you to access property data, meters, meter readings, certifications, and emissions data through our REST API.
+
+    ### Authentication
+    All API endpoints require an API key for authentication. Add your API key to the request headers:
+
+    `X-API-KEY: your-api-key`
+
+    Each API key is associated with an organization and has access to all properties within that organization.
+
+    To obtain a new API key or rotate an existing one for your organization, please contact support@cambio.ai.
+
+    > **Note:** Keep your API key secure. Do not share it in publicly accessible areas such as GitHub repositories. If you suspect that your API key has been compromised, contact us immediately.
+
+    ### Data Synchronization
+    You can fetch incremental data updates using the `modified_after` parameter.
+
+    > **Note:** Data synchronization has a one-day delay. Changes made in the Cambio app today will be available through the API tomorrow.
+paths:
+  /v1/partners/:
+    get:
+      operationId: v1_partners_list
+      description: 'Partners for the organization that the API key belongs to: every
+        partner the organization manages, plus any partner linked to one of its properties.
+        `property_tokens` lists the organization''s properties linked to each partner.
+        Pass a `partner_token` to the portfolio-metrics endpoints to scope them to
+        that partner''s properties.'
+      summary: Partner List
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: query
+        name: property_token
+        schema:
+          type: string
+        description: Only return the partners linked to this property. Accepts the
+          `property_token` returned by the property endpoints (`s_`) or the native
+          Property token (`p_`).
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCambioApiPartnerList'
+          description: ''
+        '404':
+          description: '`property_token` is not one of the organization''s properties.'
+  /v1/portfolio-metrics/asset-status/:
+    get:
+      operationId: v1_portfolio_metrics_asset_status_retrieve
+      description: Point-in-time counts of the resolved group's properties by construction/lifecycle
+        status. This is a snapshot metric; `start_date` / `end_date` play no role,
+        though if supplied they must still be valid dates.
+      summary: 'Portfolio Metrics: Asset Status'
+      parameters:
+      - in: query
+        name: asset_class
+        schema:
+          type: string
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioMetricsAssetStatusResponse'
+          description: ''
+  /v1/portfolio-metrics/building-certifications/:
+    get:
+      operationId: v1_portfolio_metrics_building_certifications_retrieve
+      description: Point-in-time share of the resolved group (partner / asset class
+        / sub-portfolio) covered by green building certifications (LEED Silver or
+        higher, or Energy Star), by floor area and by property count. Restricted to
+        standing assets — developments and major-renovation properties are excluded
+        from both the numerator and the denominator. `start_date`/`end_date` are ignored;
+        this is a snapshot metric.
+      summary: 'Portfolio Metrics: Building Certifications'
+      parameters:
+      - in: query
+        name: asset_class
+        schema:
+          type: string
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioMetricsBuildingCertificationsResponse'
+          description: ''
+  /v1/portfolio-metrics/consumption-emissions/:
+    get:
+      operationId: v1_portfolio_metrics_consumption_emissions_retrieve
+      description: Portfolio size, energy, water, and carbon emissions metrics for
+        the group of properties resolved from the partner_token / asset_class / sub_portfolio_token
+        filters, over the resolved (or explicit) start_date / end_date window.
+      summary: 'Portfolio Metrics: Consumption & Emissions'
+      parameters:
+      - in: query
+        name: asset_class
+        schema:
+          type: string
+      - in: query
+        name: end_date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+      - in: query
+        name: start_date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioMetricsConsumptionEmissionsResponse'
+          description: ''
+  /v1/portfolio-metrics/data-coverage/:
+    get:
+      operationId: v1_portfolio_metrics_data_coverage_retrieve
+      description: 'Group-level (partner / asset class / sub-portfolio) energy meter
+        data coverage: the share of the group''s floor area with meter data, the share
+        of the selected period with meter data, and a per-utility breakdown for electricity,
+        fuels, and district energy.'
+      summary: 'Portfolio Metrics: Data Coverage'
+      parameters:
+      - in: query
+        name: asset_class
+        schema:
+          type: string
+        description: AssetClass.broad_category, e.g. 'Office'
+      - in: query
+        name: end_date
+        schema:
+          type: string
+          format: date
+        description: YYYY-MM-DD; must be supplied together with start_date. Omit both
+          for the trailing 12 months.
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+        description: PartnerProfile.token
+      - in: query
+        name: start_date
+        schema:
+          type: string
+          format: date
+        description: YYYY-MM-DD; must be supplied together with end_date. Omit both
+          for the trailing 12 months.
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+        description: Organization.token (SUB_PORTFOLIO level)
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/_PortfolioMetricsDataCoverageResponse'
+          description: ''
+  /v1/portfolio-metrics/energy-ratings/:
+    get:
+      operationId: v1_portfolio_metrics_energy_ratings_retrieve
+      description: Point-in-time share of the resolved group (partner / asset class
+        / sub-portfolio) covered by an unexpired energy rating (e.g. an ENERGY STAR
+        score, an EPC, or another region-specific rating), by floor area and by property
+        count. Restricted to standing assets — developments and major-renovation properties
+        are excluded from both the numerator and the denominator. `start_date`/`end_date`
+        are ignored; this is a snapshot metric.
+      summary: 'Portfolio Metrics: Energy Ratings'
+      parameters:
+      - in: query
+        name: asset_class
+        schema:
+          type: string
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioMetricsEnergyRatingsResponse'
+          description: ''
+  /v1/portfolio-metrics/esg-questionnaire-scores/:
+    get:
+      operationId: v1_portfolio_metrics_esg_questionnaire_scores_retrieve
+      description: Group-level ESG questionnaire scores for one survey year, weighted
+        by invested capital. Only supports grouping by partner, sub-portfolio, or
+        organization; `asset_class` is rejected with a 400 because this metric is
+        not computed at the asset-class level. Pass `year` to get a prior year's scores;
+        when omitted, the current calendar year is used. A year with no scored survey
+        or no submitted responses returns `null` values.
+      summary: 'Portfolio Metrics: ESG Questionnaire Scores'
+      parameters:
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+      - in: query
+        name: year
+        schema:
+          type: integer
+        description: Survey year, e.g. `2025`. Defaults to the current calendar year.
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioMetricsEsgQuestionnaireScoresResponse'
+          description: ''
+        '400':
+          description: '`asset_class` was supplied (this metric is not computed by
+            asset class), or `year` is not an integer within the supported range.'
+  /v1/portfolio-metrics/renewable-energy/:
+    get:
+      operationId: v1_portfolio_metrics_renewable_energy_retrieve
+      description: Onsite and onsite+offsite renewable energy consumption shares,
+        as a fraction of total energy consumption, for the partner / asset-class /
+        sub-portfolio group resolved from the query params, over the given date range
+        (defaults to the trailing 12 months).
+      summary: 'Portfolio Metrics: Renewable Energy'
+      parameters:
+      - in: query
+        name: asset_class
+        schema:
+          type: string
+      - in: query
+        name: end_date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: partner_token
+        schema:
+          type: string
+      - in: query
+        name: start_date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: sub_portfolio_token
+        schema:
+          type: string
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/_PortfolioMetricsRenewableEnergyResponse'
+          description: ''
+  /v1/properties/:
+    get:
+      operationId: v1_properties_list
+      description: List of properties associated with the organization that the API
+        key belongs to.
+      summary: Property List
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - name: modified_after
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: Only return records that have been modified after this date-time
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCambioApiPropertyList'
+          description: ''
+  /v1/properties/{property_token}/:
+    get:
+      operationId: v1_properties_retrieve
+      description: Details of a specific property.
+      summary: Property Detail
+      parameters:
+      - in: path
+        name: property_token
+        schema:
+          type: string
+        required: true
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CambioApiProperty'
+          description: ''
+  /v1/properties/{property_token}/certifications/:
+    get:
+      operationId: v1_properties_certifications_list
+      description: List of certifications associated with a specific property.
+      summary: Certification List
+      parameters:
+      - in: query
+        name: include_all_types
+        schema:
+          type: boolean
+        description: '`true` returns every certification and rating on the property.
+          Defaults to `false`.'
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: path
+        name: property_token
+        schema:
+          type: string
+        required: true
+      - name: modified_after
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: Only return records that have been modified after this date-time
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCambioApiCertificationList'
+          description: ''
+  /v1/properties/{property_token}/emissions/:
+    get:
+      operationId: v1_properties_emissions_list
+      description: List of emissions associated with a specific property.
+      summary: Emission List
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: path
+        name: property_token
+        schema:
+          type: string
+        required: true
+      - name: modified_after
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: Only return records that have been modified after this date-time
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCambioApiEmissionList'
+          description: ''
+  /v1/properties/{property_token}/meters/:
+    get:
+      operationId: v1_properties_meters_list
+      description: List of meters associated with a specific property.
+      summary: Meter List
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: path
+        name: property_token
+        schema:
+          type: string
+        required: true
+      - name: modified_after
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: Only return records that have been modified after this date-time
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCambioApiMeterList'
+          description: ''
+  /v1/properties/{property_token}/meters/{meter_number}/:
+    get:
+      operationId: v1_properties_meters_retrieve
+      description: Details of a specific meter assigned to a specific property.
+      summary: Meter Detail
+      parameters:
+      - in: path
+        name: meter_number
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: property_token
+        schema:
+          type: string
+        required: true
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CambioApiMeter'
+          description: ''
+  /v1/properties/{property_token}/meters/{meter_number}/readings/:
+    get:
+      operationId: v1_properties_meters_readings_list
+      description: List of meter readings for a specific meter assigned to a specific
+        property.
+      summary: Meter Reading List
+      parameters:
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: meter_number
+        schema:
+          type: string
+        required: true
+      - name: offset
+        required: false
+        in: query
+        description: The initial index from which to return the results.
+        schema:
+          type: integer
+      - in: path
+        name: property_token
+        schema:
+          type: string
+        required: true
+      - name: modified_after
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date-time
+        description: Only return records that have been modified after this date-time
+      security:
+      - ApiKeyAuthentication: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCambioApiMeterReadingList'
+          description: ''
+components:
+  schemas:
+    AreaUnitA45Enum:
+      enum:
+      - sf
+      - sqm
+      type: string
+      description: |-
+        * `sf` - Square Feet
+        * `sqm` - Square Meters
+    AreaUnitD63Enum:
+      enum:
+      - sqft
+      - square_meters
+      type: string
+      description: |-
+        * `sqft` - Sqft
+        * `square_meters` - Square Meters
+    CambioApiAddress:
+      type: object
+      properties:
+        line_1:
+          type: string
+        line_2:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postal_code:
+          type: string
+        country:
+          type: string
+      required:
+      - city
+      - country
+      - line_1
+      - line_2
+      - postal_code
+      - state
+    CambioApiCertification:
+      type: object
+      description: |-
+        A certification or energy rating on a property. `assessment_type_name`,
+        `assessment_category`, `sponsor_name` and `status_label` are only returned when
+        `include_all_types=true`.
+      properties:
+        certification_id:
+          type: integer
+        rating_type:
+          $ref: '#/components/schemas/RatingTypeEnum'
+        certification_date:
+          type: string
+          format: date
+          nullable: true
+        expiry_date:
+          type: string
+          format: date
+          nullable: true
+        certification_status:
+          allOf:
+          - $ref: '#/components/schemas/CertificationStatusEnum'
+          nullable: true
+        points_achieved:
+          type: string
+          nullable: true
+          maxLength: 1000
+        floor_area_covered_value:
+          type: number
+          format: double
+        floor_area_covered_unit:
+          allOf:
+          - $ref: '#/components/schemas/AreaUnitD63Enum'
+          nullable: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        assessment_type_name:
+          type: string
+          nullable: true
+        assessment_category:
+          type: string
+          nullable: true
+        sponsor_name:
+          type: string
+          nullable: true
+        status_label:
+          type: string
+          nullable: true
+      required:
+      - certification_id
+      - floor_area_covered_value
+      - modified
+      - rating_type
+    CambioApiEmission:
+      type: object
+      properties:
+        emission_id:
+          type: integer
+        reporting_period:
+          $ref: '#/components/schemas/ReportingPeriodEnum'
+        from_date:
+          type: string
+          format: date
+        to_date:
+          type: string
+          format: date
+        emissions:
+          $ref: '#/components/schemas/CambioApiEmissionData'
+        intensity_value:
+          type: number
+          format: double
+        intensity_unit:
+          allOf:
+          - $ref: '#/components/schemas/IntensityUnitEnum'
+          nullable: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - emission_id
+      - emissions
+      - from_date
+      - intensity_value
+      - modified
+      - reporting_period
+      - to_date
+    CambioApiEmissionData:
+      type: object
+      properties:
+        total:
+          type: number
+          format: double
+        scope_1:
+          type: number
+          format: double
+        scope_2:
+          type: number
+          format: double
+        scope_3:
+          type: number
+          format: double
+        unit:
+          type: string
+      required:
+      - scope_1
+      - scope_2
+      - scope_3
+      - total
+      - unit
+    CambioApiMeter:
+      type: object
+      properties:
+        meter_number:
+          type: string
+          maxLength: 100
+        meter_type:
+          allOf:
+          - $ref: '#/components/schemas/UtilityTypeEnum'
+          nullable: true
+        meter_subtype:
+          allOf:
+          - $ref: '#/components/schemas/MeterSubtypeEnum'
+          nullable: true
+        utility_provider:
+          type: string
+          nullable: true
+          maxLength: 100
+        meter_assignment_type:
+          allOf:
+          - $ref: '#/components/schemas/MeterAssignmentTypeEnum'
+          nullable: true
+        unit_types_assigned_to:
+          type: array
+          items:
+            $ref: '#/components/schemas/UnitTypesAssignedToEnum'
+          description: The unit types assigned to the meter
+          readOnly: true
+        total_serviced_area_value:
+          type: number
+          format: double
+        total_serviced_area_unit:
+          $ref: '#/components/schemas/TotalServicedAreaUnitEnum'
+        consumption_unit:
+          type: string
+          nullable: true
+          maxLength: 50
+        billing_currency:
+          type: string
+          nullable: true
+          maxLength: 50
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - meter_number
+      - modified
+      - total_serviced_area_unit
+      - total_serviced_area_value
+      - unit_types_assigned_to
+    CambioApiMeterReading:
+      type: object
+      properties:
+        meter_reading_id:
+          type: integer
+        from_date:
+          type: string
+          format: date
+        to_date:
+          type: string
+          format: date
+        consumption_value:
+          type: number
+          format: double
+        consumption_unit:
+          allOf:
+          - $ref: '#/components/schemas/Unit57dEnum'
+          nullable: true
+        billing_amount:
+          type: number
+          format: double
+        billing_currency:
+          allOf:
+          - $ref: '#/components/schemas/DisplayCurrencyEnum'
+          nullable: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - billing_amount
+      - consumption_value
+      - from_date
+      - meter_reading_id
+      - modified
+      - to_date
+    CambioApiPartner:
+      type: object
+      properties:
+        partner_token:
+          type: string
+        company_name:
+          type: string
+          maxLength: 100
+        partner_type:
+          $ref: '#/components/schemas/PartnerTypeEnum'
+        property_tokens:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: The organization's properties linked to this partner, as `property_token`
+            values.
+      required:
+      - company_name
+      - partner_token
+      - partner_type
+      - property_tokens
+    CambioApiProperty:
+      type: object
+      properties:
+        property_token:
+          type: string
+          maxLength: 100
+        property_name:
+          type: string
+          maxLength: 300
+        address:
+          $ref: '#/components/schemas/CambioApiAddress'
+        area_value:
+          type: number
+          format: double
+        area_unit:
+          $ref: '#/components/schemas/AreaUnitA45Enum'
+        asset_class:
+          type: string
+          nullable: true
+          maxLength: 100
+        organization_relationship:
+          allOf:
+          - $ref: '#/components/schemas/OrganizationRelationshipEnum'
+          nullable: true
+        modified:
+          type: string
+          format: date-time
+          readOnly: true
+        gresb_asset_id:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+        customer_property_id:
+          type: string
+          nullable: true
+          maxLength: 100
+      required:
+      - address
+      - area_unit
+      - area_value
+      - modified
+      - property_name
+      - property_token
+    CertificationStatusEnum:
+      enum:
+      - PLATINUM
+      - GOLD
+      - SILVER
+      - CERTIFIED
+      - BRONZE
+      - IN_PROGRESS
+      - DENIED
+      type: string
+      description: |-
+        * `PLATINUM` - Platinum
+        * `GOLD` - Gold
+        * `SILVER` - Silver
+        * `CERTIFIED` - Certified
+        * `BRONZE` - Bronze
+        * `IN_PROGRESS` - In Progress
+        * `DENIED` - Denied
+    DisplayCurrencyEnum:
+      enum:
+      - USD
+      - CAD
+      - EUR
+      - GBP
+      - AUD
+      - JPY
+      - CNY
+      - SGD
+      - HKD
+      - KRW
+      type: string
+      description: |-
+        * `USD` - Usd
+        * `CAD` - Cad
+        * `EUR` - Eur
+        * `GBP` - Gbp
+        * `AUD` - Aud
+        * `JPY` - Jpy
+        * `CNY` - Cny
+        * `SGD` - Sgd
+        * `HKD` - Hkd
+        * `KRW` - Krw
+    IntensityUnitEnum:
+      enum:
+      - KG_CO2E_PER_SF
+      - KG_CO2E_PER_SQM
+      type: string
+      description: |-
+        * `KG_CO2E_PER_SF` - Kg Co2E Per Sf
+        * `KG_CO2E_PER_SQM` - Kg Co2E Per Sqm
+    MeterAssignmentTypeEnum:
+      enum:
+      - CAMPUS
+      - PARTIAL_CAMPUS
+      - PROPERTY
+      - UNIT
+      - NO_PRORATA
+      type: string
+      description: |-
+        * `CAMPUS` - Campus
+        * `PARTIAL_CAMPUS` - Partial Campus
+        * `PROPERTY` - Property
+        * `UNIT` - Unit
+        * `NO_PRORATA` - No Prorata
+    MeterSubtypeEnum:
+      enum:
+      - GRID
+      - SOLAR
+      - WIND
+      - NATURAL_GAS
+      - PROPANE
+      - LPG
+      - FUEL_OIL
+      - DIESEL
+      - COAL
+      - COKE
+      - WOOD
+      - KEROSENE
+      - STEAM
+      - CHILLED_WATER
+      - HOT_WATER
+      - ELECTRIC_DRIVEN_CHILLER
+      - ABSORPTION_CHILLER_USING_NATURAL_GAS
+      - ENGINE_DRIVEN_CHILLER_USING_NATURAL_GAS
+      - INDOOR
+      - OUTDOOR
+      - MIXED_INDOOR_OUTDOOR
+      - APPLIANCES
+      - BATTERIES
+      - BEVERAGE_CONTAINERS
+      - BUILDING_MATERIALS
+      - CARDBOARD_CORRUGATED_CONTAINERS
+      - ELECTRONICS
+      - FATS_OILS_GREASE
+      - FOOD_FOOD_SCRAPS
+      - FURNITURE
+      - GLASS
+      - COMPOSTABLE_MIXED_OTHER
+      - GRASS_YARD_TRIMMINGS
+      - LAMPS_LIGHT_BULBS
+      - MIXED_RECYCLABLES
+      - OFFICE_SUPPLIES
+      - PALLETS
+      - PAPER
+      - PLASTICS
+      - REGULATED_MEDICAL_WASTE
+      - TEXTILES_CLOTHING
+      - TRASH
+      - OTHER
+      type: string
+      description: |-
+        * `GRID` - Grid
+        * `SOLAR` - Solar
+        * `WIND` - Wind
+        * `NATURAL_GAS` - Natural Gas
+        * `PROPANE` - Propane
+        * `LPG` - LPG
+        * `FUEL_OIL` - Fuel Oil
+        * `DIESEL` - Diesel
+        * `COAL` - Coal
+        * `COKE` - Coke
+        * `WOOD` - Wood
+        * `KEROSENE` - Kerosene
+        * `STEAM` - Steam
+        * `CHILLED_WATER` - Chilled Water
+        * `HOT_WATER` - Hot Water
+        * `ELECTRIC_DRIVEN_CHILLER` - Electric Driven Chiller
+        * `ABSORPTION_CHILLER_USING_NATURAL_GAS` - Absorption Chiller Using Natural Gas
+        * `ENGINE_DRIVEN_CHILLER_USING_NATURAL_GAS` - Engine Driven Chiller Using Natural Gas
+        * `INDOOR` - Indoor
+        * `OUTDOOR` - Outdoor
+        * `MIXED_INDOOR_OUTDOOR` - Mixed Indoor Outdoor
+        * `APPLIANCES` - Appliances
+        * `BATTERIES` - Batteries
+        * `BEVERAGE_CONTAINERS` - Beverage Containers
+        * `BUILDING_MATERIALS` - Building Materials
+        * `CARDBOARD_CORRUGATED_CONTAINERS` - Cardboard Corrugated Containers
+        * `ELECTRONICS` - Electronics
+        * `FATS_OILS_GREASE` - Fats Oils Grease
+        * `FOOD_FOOD_SCRAPS` - Food Food Scraps
+        * `FURNITURE` - Furniture
+        * `GLASS` - Glass
+        * `COMPOSTABLE_MIXED_OTHER` - Compostable Mixed Other
+        * `GRASS_YARD_TRIMMINGS` - Grass Yard Trimmings
+        * `LAMPS_LIGHT_BULBS` - Lamps Light Bulbs
+        * `MIXED_RECYCLABLES` - Mixed Recyclables
+        * `OFFICE_SUPPLIES` - Office Supplies
+        * `PALLETS` - Pallets
+        * `PAPER` - Paper
+        * `PLASTICS` - Plastics
+        * `REGULATED_MEDICAL_WASTE` - Regulated Medical Waste
+        * `TEXTILES_CLOTHING` - Textiles Clothing
+        * `TRASH` - Trash
+        * `OTHER` - Other
+    OrganizationRelationshipEnum:
+      enum:
+      - LANDLORD
+      - TENANT
+      type: string
+      description: |-
+        * `LANDLORD` - Landlord
+        * `TENANT` - Tenant
+    PaginatedCambioApiCertificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioApiCertification'
+    PaginatedCambioApiEmissionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioApiEmission'
+    PaginatedCambioApiMeterList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioApiMeter'
+    PaginatedCambioApiMeterReadingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioApiMeterReading'
+    PaginatedCambioApiPartnerList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioApiPartner'
+    PaginatedCambioApiPropertyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=400&limit=100
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?offset=200&limit=100
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CambioApiProperty'
+    PartnerTypeEnum:
+      enum:
+      - LP_INVESTOR
+      - JV_PARTNER
+      - LENDER
+      - CLIENT
+      - GP
+      - OTHER
+      type: string
+      description: |-
+        * `LP_INVESTOR` - Lp Investor
+        * `JV_PARTNER` - Jv Partner
+        * `LENDER` - Lender
+        * `CLIENT` - Client
+        * `GP` - Gp
+        * `OTHER` - Other
+    PortfolioMetricsAssetStatusResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/PortfolioMetricsGroup'
+        standing_asset_count:
+          type: integer
+        major_renovation_project_count:
+          type: integer
+        new_development_count:
+          type: integer
+      required:
+      - group
+      - major_renovation_project_count
+      - new_development_count
+      - standing_asset_count
+    PortfolioMetricsBuildingCertificationsResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/PortfolioMetricsGroup'
+        pct_certified_by_area:
+          $ref: '#/components/schemas/PortfolioMetricsFractionValue'
+        pct_certified_by_property_count:
+          $ref: '#/components/schemas/PortfolioMetricsFractionValue'
+      required:
+      - group
+      - pct_certified_by_area
+      - pct_certified_by_property_count
+    PortfolioMetricsConsumptionEmissionsResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/_Group'
+        date_range:
+          $ref: '#/components/schemas/_DateRange'
+        portfolio_size:
+          $ref: '#/components/schemas/_ValueUnit'
+        energy:
+          $ref: '#/components/schemas/_UtilityBlock'
+        water:
+          $ref: '#/components/schemas/_UtilityBlock'
+        carbon_emissions:
+          $ref: '#/components/schemas/_CarbonEmissions'
+      required:
+      - carbon_emissions
+      - date_range
+      - energy
+      - group
+      - portfolio_size
+      - water
+    PortfolioMetricsDataCoverageByUtility:
+      type: object
+      properties:
+        electricity:
+          $ref: '#/components/schemas/_FractionValue'
+        fuels:
+          $ref: '#/components/schemas/_FractionValue'
+        district:
+          $ref: '#/components/schemas/_FractionValue'
+      required:
+      - district
+      - electricity
+      - fuels
+    PortfolioMetricsEnergyRatingsResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/PortfolioMetricsGroup'
+        pct_rated_by_area:
+          $ref: '#/components/schemas/PortfolioMetricsFractionValue'
+        pct_rated_by_property_count:
+          $ref: '#/components/schemas/PortfolioMetricsFractionValue'
+      required:
+      - group
+      - pct_rated_by_area
+      - pct_rated_by_property_count
+    PortfolioMetricsEsgQuestionnaireScoresResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/PortfolioMetricsGroup'
+        score_i_policy_strategy:
+          $ref: '#/components/schemas/ScoreValue'
+        score_ii_governance_resourcing:
+          $ref: '#/components/schemas/ScoreValue'
+        score_iii_portfolio_management:
+          $ref: '#/components/schemas/ScoreValue'
+        score_iv_monitoring_reporting:
+          $ref: '#/components/schemas/ScoreValue'
+        total_score:
+          $ref: '#/components/schemas/ScoreValue'
+        pct_addressing_net_zero:
+          $ref: '#/components/schemas/ScoreValue'
+        pct_reporting_to_gresb:
+          $ref: '#/components/schemas/ScoreValue'
+      required:
+      - group
+      - pct_addressing_net_zero
+      - pct_reporting_to_gresb
+      - score_i_policy_strategy
+      - score_ii_governance_resourcing
+      - score_iii_portfolio_management
+      - score_iv_monitoring_reporting
+      - total_score
+    PortfolioMetricsFractionValue:
+      type: object
+      properties:
+        value:
+          type: number
+          format: double
+        unit:
+          type: string
+      required:
+      - unit
+      - value
+    PortfolioMetricsGroup:
+      type: object
+      properties:
+        partner_token:
+          type: string
+          nullable: true
+        sub_portfolio_token:
+          type: string
+          nullable: true
+        asset_class:
+          type: string
+          nullable: true
+        property_count:
+          type: integer
+      required:
+      - asset_class
+      - partner_token
+      - property_count
+      - sub_portfolio_token
+    RatingTypeEnum:
+      enum:
+      - LEED
+      - ENERGY_STAR
+      - OTHER
+      type: string
+      description: |-
+        * `LEED` - Leed
+        * `ENERGY_STAR` - Energy Star
+        * `OTHER` - Other
+    ReportingPeriodEnum:
+      enum:
+      - ANNUAL
+      - MONTHLY
+      type: string
+      description: |-
+        * `ANNUAL` - Annual
+        * `MONTHLY` - Monthly
+    ScoreValue:
+      type: object
+      properties:
+        value:
+          type: number
+          format: double
+          nullable: true
+        unit:
+          type: string
+      required:
+      - unit
+      - value
+    TotalServicedAreaUnitEnum:
+      enum:
+      - sf
+      - sqm
+      type: string
+      description: |-
+        * `sf` - Square Feet
+        * `sqm` - Square Meters
+    Unit57dEnum:
+      enum:
+      - kwh
+      - therms
+      - gallons
+      - kbtu
+      - metric_tons
+      type: string
+      description: |-
+        * `kwh` - Kwh
+        * `therms` - Therm
+        * `gallons` - Us Gallons
+        * `kbtu` - Kbtu
+        * `metric_tons` - Metric Tons
+    UnitTypesAssignedToEnum:
+      type: string
+      enum:
+      - Common Area
+      - Vacant
+      - Owned Leaseback
+      - Leased
+      - Subleased
+    UtilityTypeEnum:
+      enum:
+      - ELECTRIC
+      - FUELS
+      - DISTRICT_ENERGY
+      - WATER
+      - WASTE
+      type: string
+      description: |-
+        * `ELECTRIC` - Electric
+        * `FUELS` - Fuels
+        * `DISTRICT_ENERGY` - District Energy
+        * `WATER` - Water
+        * `WASTE` - Waste
+    _CarbonEmissions:
+      type: object
+      properties:
+        location_based:
+          $ref: '#/components/schemas/_CarbonMethodology'
+        market_based:
+          $ref: '#/components/schemas/_CarbonMethodology'
+      required:
+      - location_based
+      - market_based
+    _CarbonMethodology:
+      type: object
+      properties:
+        scope_1:
+          $ref: '#/components/schemas/_ValueUnit'
+        scope_2:
+          $ref: '#/components/schemas/_ValueUnit'
+        scope_3:
+          $ref: '#/components/schemas/_ValueUnit'
+        total:
+          $ref: '#/components/schemas/_ValueUnit'
+        intensity:
+          $ref: '#/components/schemas/_ValueUnit'
+      required:
+      - intensity
+      - scope_1
+      - scope_2
+      - scope_3
+      - total
+    _DateRange:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+      required:
+      - end_date
+      - start_date
+    _FractionValue:
+      type: object
+      properties:
+        value:
+          type: number
+          format: double
+          maximum: 1
+          minimum: 0
+        unit:
+          type: string
+      required:
+      - unit
+      - value
+    _Group:
+      type: object
+      properties:
+        partner_token:
+          type: string
+          nullable: true
+        sub_portfolio_token:
+          type: string
+          nullable: true
+        asset_class:
+          type: string
+          nullable: true
+        property_count:
+          type: integer
+      required:
+      - asset_class
+      - partner_token
+      - property_count
+      - sub_portfolio_token
+    _PortfolioMetricsDataCoverageResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/_PortfolioMetricsGroup'
+        date_range:
+          $ref: '#/components/schemas/_DateRange'
+        coverage_by_area:
+          $ref: '#/components/schemas/_FractionValue'
+        coverage_by_time:
+          $ref: '#/components/schemas/_FractionValue'
+        coverage_by_utility:
+          $ref: '#/components/schemas/PortfolioMetricsDataCoverageByUtility'
+      required:
+      - coverage_by_area
+      - coverage_by_time
+      - coverage_by_utility
+      - date_range
+      - group
+    _PortfolioMetricsGroup:
+      type: object
+      properties:
+        partner_token:
+          type: string
+          nullable: true
+        sub_portfolio_token:
+          type: string
+          nullable: true
+        asset_class:
+          type: string
+          nullable: true
+        property_count:
+          type: integer
+      required:
+      - asset_class
+      - partner_token
+      - property_count
+      - sub_portfolio_token
+    _PortfolioMetricsRenewableEnergyResponse:
+      type: object
+      properties:
+        group:
+          $ref: '#/components/schemas/_PortfolioMetricsGroup'
+        date_range:
+          $ref: '#/components/schemas/_DateRange'
+        pct_onsite_renewable:
+          $ref: '#/components/schemas/_FractionValue'
+        pct_onsite_and_offsite_renewable:
+          $ref: '#/components/schemas/_FractionValue'
+      required:
+      - date_range
+      - group
+      - pct_onsite_and_offsite_renewable
+      - pct_onsite_renewable
+    _UtilityBlock:
+      type: object
+      properties:
+        total_consumption:
+          $ref: '#/components/schemas/_ValueUnit'
+        use_intensity:
+          $ref: '#/components/schemas/_ValueUnit'
+      required:
+      - total_consumption
+      - use_intensity
+    _ValueUnit:
+      type: object
+      properties:
+        value:
+          type: number
+          format: double
+        unit:
+          type: string
+          nullable: true
+      required:
+      - unit
+      - value
+  securitySchemes:
+    ApiKeyAuthentication:
+      type: apiKey
+      in: header
+      name: X-API-KEY

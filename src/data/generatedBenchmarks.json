@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-22T02:02:23+00:00",
+  "dataset": {
+    "properties": 250,
+    "meters": 1250,
+    "meter_readings": 75000,
+    "sub_portfolios": 5,
+    "seed_ms": 14623.08
+  },
+  "orm_n_plus_1": {
+    "scope": "Fund 1 (50 properties, 250 meters, 2026 electric readings)",
+    "naive_queries": 151,
+    "naive_ms": 224.28,
+    "optimized_queries": 1,
+    "optimized_ms": 3.11,
+    "query_reduction_pct": 99.34,
+    "speedup_x": 72.1
+  },
+  "pagination": {
+    "points": [
+      {
+        "offset": 0,
+        "offset_ms": 3.3,
+        "naive_or_keyset_ms": 3.18,
+        "keyset_ms": 3.23,
+        "speedup_x": 1.02
+      },
+      {
+        "offset": 15000,
+        "offset_ms": 5.212,
+        "naive_or_keyset_ms": 9.261,
+        "keyset_ms": 3.973,
+        "speedup_x": 1.31
+      },
+      {
+        "offset": 45000,
+        "offset_ms": 8.877,
+        "naive_or_keyset_ms": 20.852,
+        "keyset_ms": 3.871,
+        "speedup_x": 2.29
+      },
+      {
+        "offset": 70000,
+        "offset_ms": 14.188,
+        "naive_or_keyset_ms": 32.342,
+        "keyset_ms": 3.961,
+        "speedup_x": 3.58
+      }
+    ],
+    "explain_offset_70k": [
+      "8 | 0 | 0 | SCAN core_meterreading USING INDEX core_meterreading_modified_88a5dc2f"
+    ],
+    "explain_naive_or_70k": [
+      "5 | 0 | 0 | SCAN core_meterreading USING INDEX reading_keyset_idx"
+    ],
+    "explain_keyset_70k": [
+      "5 | 0 | 0 | SEARCH core_meterreading USING INDEX core_meterreading_modified_88a5dc2f (modified>?)"
+    ]
+  },
+  "recompute": {
+    "full_portfolio_250_props_ms": 65.53,
+    "full_portfolio_rows_scanned": 75000,
+    "incremental_single_bill_ms": 2.008,
+    "incremental_single_bill_rows": 300,
+    "incremental_single_bill_speedup_x": 32.6,
+    "incremental_fund_factor_ms": 18.062,
+    "incremental_fund_factor_props": 132,
+    "incremental_fund_factor_speedup_x": 3.6
+  }
+}

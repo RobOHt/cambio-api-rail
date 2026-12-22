@@ -1,0 +1,4841 @@
+[
+  {
+    "id": "OAPI-01",
+    "category": "OpenAPI Audit",
+    "title": "Live api.cambio.ai/schema/ triggers all 12 verified findings (score 22)",
+    "fn": "lint_v1_live",
+    "input": {
+      "target": "live_v1"
+    },
+    "expected": {
+      "finding_ids": [
+        "UNIT_ENUM_DRIFT",
+        "DUPLICATE_STRUCTURAL_SCHEMAS",
+        "DIVERGENT_FRACTION_BOUNDS",
+        "HASHED_ENUM_COLLISION",
+        "PRIVATE_UNDERSCORE_SCHEMA_LEAK",
+        "UNTYPED_METER_ENUM_FIELDS",
+        "MISSING_ESTIMATION_PROVENANCE",
+        "MISSING_DUAL_EMISSIONS_SPLIT",
+        "OVERLY_STRICT_REQUIRED_NULLABILITY",
+        "DUAL_PROPERTY_TOKEN_DEBT",
+        "UNDECLARED_VALIDATED_QUERY_PARAMS",
+        "OFFSET_SYNC_AND_ERROR_CONTRACT_GAPS"
+      ],
+      "error_count": 5,
+      "warning_count": 7,
+      "health_score": 22,
+      "endpoint_count": 15,
+      "schema_count": 48
+    },
+    "python_sha256": "f19e76a3c18e93c6580239c270d145af36270bb28d34e38e5e53759c29ee38cd"
+  },
+  {
+    "id": "OAPI-02",
+    "category": "OpenAPI Audit",
+    "title": "Django Ninja v2 OpenAPI schema scores 100/100 with 0 findings",
+    "fn": "lint_v2_ninja",
+    "input": {
+      "target": "generated_v2"
+    },
+    "expected": {
+      "finding_ids": [],
+      "error_count": 0,
+      "warning_count": 0,
+      "health_score": 100
+    },
+    "python_sha256": "22d4beb51f69cca0eea04f4a465f3767f506e5b6f1ede145917a7d97868c8d66"
+  },
+  {
+    "id": "OAPI-03",
+    "category": "OpenAPI Audit",
+    "title": "Detects UNIT_ENUM_DRIFT + HASHED_ENUM_COLLISION on minimal YAML",
+    "fn": "lint_raw",
+    "input": {
+      "yaml": "openapi: 3.0.3\ninfo: {title: Mini, version: 1.0.0}\npaths:\n  /v1/test/:\n    get:\n      responses: {'200': {description: ok}}\ncomponents:\n  schemas:\n    AreaUnitA45Enum: {type: string, enum: [sf, sqm]}\n    AreaUnitD63Enum: {type: string, enum: [sqft, square_meters]}\n"
+    },
+    "expected": {
+      "finding_ids": [
+        "UNIT_ENUM_DRIFT",
+        "HASHED_ENUM_COLLISION",
+        "OFFSET_SYNC_AND_ERROR_CONTRACT_GAPS"
+      ],
+      "health_score": 70
+    },
+    "python_sha256": "e1c72ce09e988cdaf64031744844dcfbd4f5c061cb51ced8d919ddfaffed1d20"
+  },
+  {
+    "id": "OAPI-04",
+    "category": "OpenAPI Audit",
+    "title": "Detects DUPLICATE_STRUCTURAL_SCHEMAS + PRIVATE_UNDERSCORE_SCHEMA_LEAK",
+    "fn": "lint_raw",
+    "input": {
+      "yaml": "openapi: 3.0.3\ninfo: {title: Priv, version: 1.0.0}\npaths:\n  /v2/items/:\n    post:\n      responses: {'201': {description: ok}, '400': {description: err}}\ncomponents:\n  schemas:\n    _Group: {type: object, properties: {partner_token: {type: string}, property_count: {type: integer}}}\n    PortfolioMetricsGroup: {type: object, properties: {partner_token: {type: string}, property_count: {type: integer}}}\n"
+    },
+    "expected": {
+      "finding_ids": [
+        "DUPLICATE_STRUCTURAL_SCHEMAS",
+        "PRIVATE_UNDERSCORE_SCHEMA_LEAK"
+      ],
+      "health_score": 92
+    },
+    "python_sha256": "3341f2ad00ed3196a50f5a4776a6f9f5dae59946110c485c2a0cc9892887c8e3"
+  },
+  {
+    "id": "OAPI-05",
+    "category": "OpenAPI Audit",
+    "title": "Detects DIVERGENT_FRACTION_BOUNDS between bounded & unbounded fraction models",
+    "fn": "lint_raw",
+    "input": {
+      "yaml": "openapi: 3.0.3\ninfo: {title: Frac, version: 1.0.0}\npaths:\n  /v2/x/:\n    post:\n      responses: {'200': {description: ok}, '400': {description: err}}\ncomponents:\n  schemas:\n    _FractionValue: {type: object, properties: {value: {type: number, minimum: 0, maximum: 1}, unit: {type: string}}}\n    PortfolioMetricsFractionValue: {type: object, properties: {value: {type: number}, unit: {type: string}}}\n"
+    },
+    "expected": {
+      "finding_ids": [
+        "DUPLICATE_STRUCTURAL_SCHEMAS",
+        "DIVERGENT_FRACTION_BOUNDS",
+        "PRIVATE_UNDERSCORE_SCHEMA_LEAK"
+      ],
+      "health_score": 88
+    },
+    "python_sha256": "013badc1cb9ddc886e515bf3c5cfdc7d3d72a4c4ac225609313d9cddeb3d8908"
+  },
+  {
+    "id": "OAPI-06",
+    "category": "OpenAPI Audit",
+    "title": "Clean v2 spec passes with 0 findings and score 100",
+    "fn": "lint_raw",
+    "input": {
+      "yaml": "openapi: 3.0.3\ninfo: {title: Clean, version: 2.0.0, description: Real-time transactional outbox API}\npaths:\n  /v2/import/:\n    post:\n      responses: {'201': {description: ok}, '400': {description: err}}\ncomponents:\n  schemas:\n    AreaUnitEnum: {type: string, enum: [sf, sqm]}\n"
+    },
+    "expected": {
+      "finding_ids": [],
+      "health_score": 100
+    },
+    "python_sha256": "d63f2a4c6db2a7ce45bd826fd720f0866af43a189551621a3662be968744d9cb"
+  },
+  {
+    "id": "CAL-01",
+    "category": "Calendarization",
+    "title": "Full single calendar month (Jan 2026)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-01",
+      "from_date": "2026-01-01",
+      "to_date": "2026-01-31",
+      "normalized_consumption": 93000.0,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-01",
+        "month": "2026-01",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 31,
+        "weight": 1.0,
+        "allocated_value": 93000.0,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "da8213b14d130061b1930848a31a00f19812413a72e1c1aba8d34e8d29b22a8c"
+  },
+  {
+    "id": "CAL-02",
+    "category": "Calendarization",
+    "title": "Cross-month non-calendar ConEd bill (Jan 16 - Feb 15, 2026)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-01",
+      "from_date": "2026-01-16",
+      "to_date": "2026-02-15",
+      "normalized_consumption": 100000.0,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-01",
+        "month": "2026-01",
+        "days_covered": 16,
+        "days_in_month": 31,
+        "bill_total_days": 31,
+        "weight": 0.5161,
+        "allocated_value": 51612.9,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-01",
+        "month": "2026-02",
+        "days_covered": 15,
+        "days_in_month": 28,
+        "bill_total_days": 31,
+        "weight": 0.4839,
+        "allocated_value": 48387.1,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "8ecdff5bcbf13c548910c07babac80f92b9618051ae9d5298c58656ac400bf73"
+  },
+  {
+    "id": "CAL-03",
+    "category": "Calendarization",
+    "title": "Leap-year February exact 29-day boundary (2024-02-15 - 2024-03-14)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-02",
+      "from_date": "2024-02-15",
+      "to_date": "2024-03-14",
+      "normalized_consumption": 87000.0,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-02",
+        "month": "2024-02",
+        "days_covered": 15,
+        "days_in_month": 29,
+        "bill_total_days": 29,
+        "weight": 0.5172,
+        "allocated_value": 45000.0,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-02",
+        "month": "2024-03",
+        "days_covered": 14,
+        "days_in_month": 31,
+        "bill_total_days": 29,
+        "weight": 0.4828,
+        "allocated_value": 42000.0,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "a2b844a0be99c78d438d8dbbbd626dafcbdbc08f0948f5e091cdca2e7c02860a"
+  },
+  {
+    "id": "CAL-04",
+    "category": "Calendarization",
+    "title": "Non-leap February 28-day boundary (2025-02-15 - 2025-03-14)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-02",
+      "from_date": "2025-02-15",
+      "to_date": "2025-03-14",
+      "normalized_consumption": 87000.0,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-02",
+        "month": "2025-02",
+        "days_covered": 14,
+        "days_in_month": 28,
+        "bill_total_days": 28,
+        "weight": 0.5,
+        "allocated_value": 43500.0,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-02",
+        "month": "2025-03",
+        "days_covered": 14,
+        "days_in_month": 31,
+        "bill_total_days": 28,
+        "weight": 0.5,
+        "allocated_value": 43500.0,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "0c1c65dfb7e958693b8cf1e9724ea748f7437eecea61d6004b3d346a636bee91"
+  },
+  {
+    "id": "CAL-05",
+    "category": "Calendarization",
+    "title": "Year-boundary December-to-January split (2025-12-20 - 2026-01-19)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "GAS-01",
+      "from_date": "2025-12-20",
+      "to_date": "2026-01-19",
+      "normalized_consumption": 4125.55,
+      "base_unit": "therms"
+    },
+    "expected": [
+      {
+        "meter_number": "GAS-01",
+        "month": "2025-12",
+        "days_covered": 12,
+        "days_in_month": 31,
+        "bill_total_days": 31,
+        "weight": 0.3871,
+        "allocated_value": 1596.99,
+        "unit": "therms"
+      },
+      {
+        "meter_number": "GAS-01",
+        "month": "2026-01",
+        "days_covered": 19,
+        "days_in_month": 31,
+        "bill_total_days": 31,
+        "weight": 0.6129,
+        "allocated_value": 2528.56,
+        "unit": "therms"
+      }
+    ],
+    "python_sha256": "a9c4cee1187f01de305d0256aa477322d51b236e80a73ba521bf0b5283d34500"
+  },
+  {
+    "id": "CAL-06",
+    "category": "Calendarization",
+    "title": "Three-month catch-up bill exact Hamilton conservation (no 0.01 drift)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-03",
+      "from_date": "2026-01-20",
+      "to_date": "2026-03-10",
+      "normalized_consumption": 10000.0,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-03",
+        "month": "2026-01",
+        "days_covered": 12,
+        "days_in_month": 31,
+        "bill_total_days": 50,
+        "weight": 0.24,
+        "allocated_value": 2400.0,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-03",
+        "month": "2026-02",
+        "days_covered": 28,
+        "days_in_month": 28,
+        "bill_total_days": 50,
+        "weight": 0.56,
+        "allocated_value": 5600.0,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-03",
+        "month": "2026-03",
+        "days_covered": 10,
+        "days_in_month": 31,
+        "bill_total_days": 50,
+        "weight": 0.2,
+        "allocated_value": 2000.0,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "cc358ec2178f982be1a79b59af19a40ba3e5c260ecb94d7f7febe904341982a2"
+  },
+  {
+    "id": "CAL-07",
+    "category": "Calendarization",
+    "title": "Prime-denominator fractional kWh conservation (7 days, 100.01 kWh)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-04",
+      "from_date": "2026-03-29",
+      "to_date": "2026-04-04",
+      "normalized_consumption": 100.01,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-04",
+        "month": "2026-03",
+        "days_covered": 3,
+        "days_in_month": 31,
+        "bill_total_days": 7,
+        "weight": 0.4286,
+        "allocated_value": 42.86,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-04",
+        "month": "2026-04",
+        "days_covered": 4,
+        "days_in_month": 30,
+        "bill_total_days": 7,
+        "weight": 0.5714,
+        "allocated_value": 57.15,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "1ea4d10db0ae5129f4c97815c26d24a6566e42cad9ed2979a00435ac3a723428"
+  },
+  {
+    "id": "CAL-08",
+    "category": "Calendarization",
+    "title": "Single-day meter reading (1-day billing period)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "STM-01",
+      "from_date": "2026-06-15",
+      "to_date": "2026-06-15",
+      "normalized_consumption": 450.25,
+      "base_unit": "kbtu"
+    },
+    "expected": [
+      {
+        "meter_number": "STM-01",
+        "month": "2026-06",
+        "days_covered": 1,
+        "days_in_month": 30,
+        "bill_total_days": 1,
+        "weight": 1.0,
+        "allocated_value": 450.25,
+        "unit": "kbtu"
+      }
+    ],
+    "python_sha256": "5ad5a5bc9c5eda37b9f70c6c5671ac59a80d4d3372f739cdc33b266a5eceeea4"
+  },
+  {
+    "id": "CAL-09",
+    "category": "Calendarization",
+    "title": "Validated negative billing credit preserves sign & conservation",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-05",
+      "from_date": "2026-04-16",
+      "to_date": "2026-05-15",
+      "normalized_consumption": -1250.33,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-05",
+        "month": "2026-04",
+        "days_covered": 15,
+        "days_in_month": 30,
+        "bill_total_days": 30,
+        "weight": 0.5,
+        "allocated_value": -625.17,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-05",
+        "month": "2026-05",
+        "days_covered": 15,
+        "days_in_month": 31,
+        "bill_total_days": 30,
+        "weight": 0.5,
+        "allocated_value": -625.16,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "1488291368b93fe13a8ca4898a5211ea050602130f871fd16ddf16b3e408ab05"
+  },
+  {
+    "id": "CAL-10",
+    "category": "Calendarization",
+    "title": "Full leap year annual bill (366 days, 2024-01-01 - 2024-12-31)",
+    "fn": "calendarize_bill",
+    "input": {
+      "meter_number": "EL-06",
+      "from_date": "2024-01-01",
+      "to_date": "2024-12-31",
+      "normalized_consumption": 1000000.0,
+      "base_unit": "kwh"
+    },
+    "expected": [
+      {
+        "meter_number": "EL-06",
+        "month": "2024-01",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.46,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-02",
+        "days_covered": 29,
+        "days_in_month": 29,
+        "bill_total_days": 366,
+        "weight": 0.0792,
+        "allocated_value": 79234.97,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-03",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.46,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-04",
+        "days_covered": 30,
+        "days_in_month": 30,
+        "bill_total_days": 366,
+        "weight": 0.082,
+        "allocated_value": 81967.21,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-05",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.46,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-06",
+        "days_covered": 30,
+        "days_in_month": 30,
+        "bill_total_days": 366,
+        "weight": 0.082,
+        "allocated_value": 81967.21,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-07",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.46,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-08",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.45,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-09",
+        "days_covered": 30,
+        "days_in_month": 30,
+        "bill_total_days": 366,
+        "weight": 0.082,
+        "allocated_value": 81967.21,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-10",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.45,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-11",
+        "days_covered": 30,
+        "days_in_month": 30,
+        "bill_total_days": 366,
+        "weight": 0.082,
+        "allocated_value": 81967.21,
+        "unit": "kwh"
+      },
+      {
+        "meter_number": "EL-06",
+        "month": "2024-12",
+        "days_covered": 31,
+        "days_in_month": 31,
+        "bill_total_days": 366,
+        "weight": 0.0847,
+        "allocated_value": 84699.45,
+        "unit": "kwh"
+      }
+    ],
+    "python_sha256": "88b4ac9e0100656b6557762b50dbfca8d483b1dde016cc9b7a52b84366f9bcfd"
+  },
+  {
+    "id": "ING-01",
+    "category": "Ingestion & Quarantine",
+    "title": "Clean MWh -> kWh normalization commits with 0 errors",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 88.5,
+          "consumption_unit": "mwh",
+          "billing_amount": 18500.0
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-01"
+    },
+    "expected": {
+      "status": "committed",
+      "http_status": 201,
+      "idempotency_key": "k-01",
+      "payload_sha256": "0d7297516cfc810cc388086f9c79ed17d0255faf19e1e49a4f25d6de4f6b83e5",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "meter_type": "ELECTRIC",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 88.5,
+          "raw_unit": "mwh",
+          "normalized_value": 88500.0,
+          "base_unit": "kwh",
+          "billing_amount": 18500.0,
+          "billing_currency": "USD",
+          "fingerprint": "56ef1692b16391e8",
+          "warning_codes": []
+        }
+      ],
+      "quarantined_rows": [],
+      "warnings": [],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "month": "2026-09",
+          "days_covered": 30,
+          "days_in_month": 30,
+          "bill_total_days": 30,
+          "weight": 1.0,
+          "allocated_value": 88500.0,
+          "unit": "kwh"
+        }
+      ],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 1,
+        "quarantined_count": 0,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "92a3dc9990466e3dc4062cf8110bb67c3b02333e3893e2515219f520e7b92215"
+  },
+  {
+    "id": "ING-02",
+    "category": "Ingestion & Quarantine",
+    "title": "Accepts legacy s_ space token alias seamlessly on ingestion",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "s_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 88500,
+          "consumption_unit": "kwh",
+          "billing_amount": 18500.0
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-02"
+    },
+    "expected": {
+      "status": "committed",
+      "http_status": 201,
+      "idempotency_key": "k-02",
+      "payload_sha256": "6c738e249117a29b1db78f77cfc1e7532bb5c91add00fde08d509a98c0115c8c",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "meter_type": "ELECTRIC",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 88500.0,
+          "raw_unit": "kwh",
+          "normalized_value": 88500.0,
+          "base_unit": "kwh",
+          "billing_amount": 18500.0,
+          "billing_currency": "USD",
+          "fingerprint": "56ef1692b16391e8",
+          "warning_codes": []
+        }
+      ],
+      "quarantined_rows": [],
+      "warnings": [],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "month": "2026-09",
+          "days_covered": 30,
+          "days_in_month": 30,
+          "bill_total_days": 30,
+          "weight": 1.0,
+          "allocated_value": 88500.0,
+          "unit": "kwh"
+        }
+      ],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 1,
+        "quarantined_count": 0,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "42d1eb2313fd6f1c21a0beceb90fc19607082184dfcd93d147d99af7db42c244"
+  },
+  {
+    "id": "ING-03",
+    "category": "Ingestion & Quarantine",
+    "title": "Exact duplicate row quarantined with corrected remediation (fixes 12706550 doc bug)",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0,
+          "consumption_unit": "kwh",
+          "billing_amount": 19100.0
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-03"
+    },
+    "expected": {
+      "status": "rejected_empty",
+      "http_status": 422,
+      "idempotency_key": "k-03",
+      "payload_sha256": "c234e7acabf45f150355f70298b7188ad7fdb303f3fd553c7de7086fb1c4a094",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [],
+      "quarantined_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "raw_value": 92000.0,
+          "raw_unit": "kwh",
+          "errors": [
+            {
+              "code": "EXACT_DUPLICATE_READING",
+              "message": "Exact duplicate reading for CONED-E-101 (2026-08-01..2026-08-31, 92000.0 kwh).",
+              "remediation": "Deduplicate row \u2014 already committed (do NOT upload missing bills; fixes Help Center 12706550 copy bug)."
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "calendarized_months": [],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 0,
+        "quarantined_count": 1,
+        "warning_count": 0,
+        "exact_duplicates": 1,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "92a85d5db5d1c8870b880663fe8c309d19979f0d9c7832db2f1d668cf71f3a46"
+  },
+  {
+    "id": "ING-04",
+    "category": "Ingestion & Quarantine",
+    "title": "Overlapping rebill with different kWh caught (missed by exact-match duplicate check)",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-15",
+          "to_date": "2026-09-14",
+          "consumption_value": 95400.0,
+          "consumption_unit": "kwh",
+          "billing_amount": 19800.0
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-04"
+    },
+    "expected": {
+      "status": "rejected_empty",
+      "http_status": 422,
+      "idempotency_key": "k-04",
+      "payload_sha256": "c10eaf49dcb824799c6cd080968adec2beb0ba5157e0fa76505429515c873243",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [],
+      "quarantined_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-15",
+          "to_date": "2026-09-14",
+          "raw_value": 95400.0,
+          "raw_unit": "kwh",
+          "errors": [
+            {
+              "code": "OVERLAPPING_REBILL_CONFLICT",
+              "message": "Date range 2026-08-15..2026-09-14 overlaps existing bill 2026-08-01..2026-08-31 (92000.0 kwh) with different consumption (95400.0 kwh).",
+              "remediation": "Pass supersedes_reading_id to replace the prior bill atomically, or trim overlapping dates to prevent double-counting."
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "calendarized_months": [],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 0,
+        "quarantined_count": 1,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 1,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "f73c6818c5897cc325c18884a320afccbde6fc09fcb9381b1a282ceed900aa05"
+  },
+  {
+    "id": "ING-05",
+    "category": "Ingestion & Quarantine",
+    "title": "Overlapping rebill allowed atomically when supersedes_reading_id is supplied",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 94100.0,
+          "consumption_unit": "kwh",
+          "billing_amount": 19500.0,
+          "supersedes_reading_id": 1001
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-05"
+    },
+    "expected": {
+      "status": "committed",
+      "http_status": 201,
+      "idempotency_key": "k-05",
+      "payload_sha256": "b85b6e22509ce2d6fd3a0cbb49154e401a4761b1ac111d0393f7b1594b644e52",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "meter_type": "ELECTRIC",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "raw_value": 94100.0,
+          "raw_unit": "kwh",
+          "normalized_value": 94100.0,
+          "base_unit": "kwh",
+          "billing_amount": 19500.0,
+          "billing_currency": "USD",
+          "fingerprint": "b606cf42bbd731df",
+          "warning_codes": []
+        }
+      ],
+      "quarantined_rows": [],
+      "warnings": [],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "month": "2026-08",
+          "days_covered": 31,
+          "days_in_month": 31,
+          "bill_total_days": 31,
+          "weight": 1.0,
+          "allocated_value": 94100.0,
+          "unit": "kwh"
+        }
+      ],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 1,
+        "quarantined_count": 0,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "3a6f90797976ffb2f31722f39074bffbf2b4b20bb64bcd86b1d56df4e23677bd"
+  },
+  {
+    "id": "ING-06",
+    "category": "Ingestion & Quarantine",
+    "title": "Partial quarantine commits clean rows (HTTP 207) while isolating red errors",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 91000,
+          "consumption_unit": "kwh",
+          "billing_amount": 18200
+        },
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "UNKNOWN-99",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 5000,
+          "consumption_unit": "kwh"
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-06"
+    },
+    "expected": {
+      "status": "partial_committed",
+      "http_status": 207,
+      "idempotency_key": "k-06",
+      "payload_sha256": "096886cdef91fd563da3926bae354caeb67debfd30eac6d13b6a5f1b8a0736ad",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "meter_type": "ELECTRIC",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 91000.0,
+          "raw_unit": "kwh",
+          "normalized_value": 91000.0,
+          "base_unit": "kwh",
+          "billing_amount": 18200.0,
+          "billing_currency": "USD",
+          "fingerprint": "f931e1ffe72235ef",
+          "warning_codes": []
+        }
+      ],
+      "quarantined_rows": [
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "UNKNOWN-99",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 5000,
+          "raw_unit": "kwh",
+          "errors": [
+            {
+              "code": "UNKNOWN_METER",
+              "message": "Meter 'UNKNOWN-99' is not registered in this organization.",
+              "remediation": "Verify meter_number against GET /v2/properties/{token}/meters/ or onboard the meter first."
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "month": "2026-09",
+          "days_covered": 30,
+          "days_in_month": 30,
+          "bill_total_days": 30,
+          "weight": 1.0,
+          "allocated_value": 91000.0,
+          "unit": "kwh"
+        }
+      ],
+      "summary": {
+        "total_rows": 2,
+        "committed_count": 1,
+        "quarantined_count": 1,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "907a4f90339c26cbfad5ea283cd9ab2306a338301043981ba99e09df7945df6a"
+  },
+  {
+    "id": "ING-07",
+    "category": "Ingestion & Quarantine",
+    "title": "All-or-nothing mode blocks entire batch (HTTP 422) when 1 row fails",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 91000,
+          "consumption_unit": "kwh",
+          "billing_amount": 18200
+        },
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "UNKNOWN-99",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 5000,
+          "consumption_unit": "kwh"
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "all_or_nothing",
+      "idempotency_key": "k-07"
+    },
+    "expected": {
+      "status": "rejected_all_or_nothing",
+      "http_status": 422,
+      "idempotency_key": "k-07",
+      "payload_sha256": "096886cdef91fd563da3926bae354caeb67debfd30eac6d13b6a5f1b8a0736ad",
+      "replayed": false,
+      "mode": "all_or_nothing",
+      "committed_rows": [],
+      "quarantined_rows": [
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "UNKNOWN-99",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 5000,
+          "raw_unit": "kwh",
+          "errors": [
+            {
+              "code": "UNKNOWN_METER",
+              "message": "Meter 'UNKNOWN-99' is not registered in this organization.",
+              "remediation": "Verify meter_number against GET /v2/properties/{token}/meters/ or onboard the meter first."
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "calendarized_months": [],
+      "summary": {
+        "total_rows": 2,
+        "committed_count": 0,
+        "quarantined_count": 1,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "42abbbc7d477cbf55a57ad6beef8f74196b73b9f65fe455c21e5e2690bd66512"
+  },
+  {
+    "id": "ING-08",
+    "category": "Ingestion & Quarantine",
+    "title": "1,000x unit typo (90,000 MWh entered instead of kWh) raises YELLOW UNIT_SCALE_ANOMALY_SUSPECT",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 90000,
+          "consumption_unit": "mwh",
+          "billing_amount": 18000
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-08"
+    },
+    "expected": {
+      "status": "committed",
+      "http_status": 201,
+      "idempotency_key": "k-08",
+      "payload_sha256": "33090f714a0d4f2e2b0b7f43dbd2228b1812970bf0d19f050fa696c530e4864e",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "meter_type": "ELECTRIC",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 90000.0,
+          "raw_unit": "mwh",
+          "normalized_value": 90000000.0,
+          "base_unit": "kwh",
+          "billing_amount": 18000.0,
+          "billing_currency": "USD",
+          "fingerprint": "5b5cff44b61f8d53",
+          "warning_codes": [
+            "UNIT_SCALE_ANOMALY_SUSPECT"
+          ]
+        }
+      ],
+      "quarantined_rows": [],
+      "warnings": [
+        {
+          "row_number": 1,
+          "meter_number": "CONED-E-101",
+          "code": "UNIT_SCALE_ANOMALY_SUSPECT",
+          "message": "Daily rate (3000000.0 kwh/day) is 1000.0x historical baseline (3000.0/day) \u2014 possible kWh/MWh or 1000x unit typo.",
+          "remediation": "Verify invoice unit against meter configuration; committed with QA/QC review flag."
+        }
+      ],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "month": "2026-09",
+          "days_covered": 30,
+          "days_in_month": 30,
+          "bill_total_days": 30,
+          "weight": 1.0,
+          "allocated_value": 90000000.0,
+          "unit": "kwh"
+        }
+      ],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 1,
+        "quarantined_count": 0,
+        "warning_count": 1,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "44a09c148d9ba02b813c05bce213cdfc492fe5b2970ad0a67cba2b8b6f806dc9"
+  },
+  {
+    "id": "ING-09",
+    "category": "Ingestion & Quarantine",
+    "title": "Unvalidated negative consumption blocked; explicit credit adjustment permitted",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-15",
+          "consumption_value": -450,
+          "consumption_unit": "kwh"
+        },
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-16",
+          "to_date": "2026-09-30",
+          "consumption_value": -450,
+          "consumption_unit": "kwh",
+          "is_credit_adjustment": true,
+          "billing_amount": -90
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-09"
+    },
+    "expected": {
+      "status": "partial_committed",
+      "http_status": 207,
+      "idempotency_key": "k-09",
+      "payload_sha256": "0f47d35cd77d1d578e7c39c062f04c267e726ad432ce8f8bb747ce960922c9cc",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "meter_type": "ELECTRIC",
+          "from_date": "2026-09-16",
+          "to_date": "2026-09-30",
+          "raw_value": -450.0,
+          "raw_unit": "kwh",
+          "normalized_value": -450.0,
+          "base_unit": "kwh",
+          "billing_amount": -90.0,
+          "billing_currency": "USD",
+          "fingerprint": "947d3550413d2188",
+          "warning_codes": []
+        }
+      ],
+      "quarantined_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-15",
+          "raw_value": -450,
+          "raw_unit": "kwh",
+          "errors": [
+            {
+              "code": "UNVALIDATED_NEGATIVE_CONSUMPTION",
+              "message": "Negative consumption (-450.0) rejected without is_credit_adjustment=true.",
+              "remediation": "Confirm utility billing credit and set is_credit_adjustment=true, or fix sign error."
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "calendarized_months": [
+        {
+          "row_number": 2,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "month": "2026-09",
+          "days_covered": 15,
+          "days_in_month": 30,
+          "bill_total_days": 15,
+          "weight": 1.0,
+          "allocated_value": -450.0,
+          "unit": "kwh"
+        }
+      ],
+      "summary": {
+        "total_rows": 2,
+        "committed_count": 1,
+        "quarantined_count": 1,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "9d631780c79981c0094a09d78a404ea32bc8efda2f20d6fc66c46a27596f521c"
+  },
+  {
+    "id": "ING-10",
+    "category": "Ingestion & Quarantine",
+    "title": "District steam Mlb converts at EPA ESPM 1,194 kBtu/Mlb",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-S-301",
+          "from_date": "2026-01-01",
+          "to_date": "2026-01-31",
+          "consumption_value": 650,
+          "consumption_unit": "mlb",
+          "billing_amount": 26400
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-10"
+    },
+    "expected": {
+      "status": "committed",
+      "http_status": 201,
+      "idempotency_key": "k-10",
+      "payload_sha256": "68833c5a29f87061957ce7b92814727310b08c44899e5dc9ebcc4f737df633ea",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-S-301",
+          "meter_type": "DISTRICT_ENERGY",
+          "from_date": "2026-01-01",
+          "to_date": "2026-01-31",
+          "raw_value": 650.0,
+          "raw_unit": "mlb",
+          "normalized_value": 776100.0,
+          "base_unit": "kbtu",
+          "billing_amount": 26400.0,
+          "billing_currency": "USD",
+          "fingerprint": "6ba6d8ec869f0315",
+          "warning_codes": []
+        }
+      ],
+      "quarantined_rows": [],
+      "warnings": [],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-S-301",
+          "month": "2026-01",
+          "days_covered": 31,
+          "days_in_month": 31,
+          "bill_total_days": 31,
+          "weight": 1.0,
+          "allocated_value": 776100.0,
+          "unit": "kbtu"
+        }
+      ],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 1,
+        "quarantined_count": 0,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "1988abb1c5d9cd737130343812e394a5491bafb4f804c2f64696554892e42195"
+  },
+  {
+    "id": "ING-11",
+    "category": "Ingestion & Quarantine",
+    "title": "Natural gas CCF converts at 1.038 therms/CCF and flags missing billing_amount as YELLOW",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 4200,
+          "consumption_unit": "ccf"
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-11"
+    },
+    "expected": {
+      "status": "committed",
+      "http_status": 201,
+      "idempotency_key": "k-11",
+      "payload_sha256": "f16324ff54282035bdff8550c3ba88cbb94f52527c7dc4a9288282f0561d0ffb",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-G-201",
+          "meter_type": "FUELS",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "raw_value": 4200.0,
+          "raw_unit": "ccf",
+          "normalized_value": 4359.6,
+          "base_unit": "therms",
+          "billing_amount": null,
+          "billing_currency": "USD",
+          "fingerprint": "aecac85c57d40731",
+          "warning_codes": [
+            "MISSING_BILLING_AMOUNT"
+          ]
+        }
+      ],
+      "quarantined_rows": [],
+      "warnings": [
+        {
+          "row_number": 1,
+          "meter_number": "CONED-G-201",
+          "code": "MISSING_BILLING_AMOUNT",
+          "message": "billing_amount omitted; stored as null in v2 schema (utility rate derivation skipped for this row).",
+          "remediation": "Add dollar cost later if cost-savings modeling requires bill-derived tariff rates."
+        }
+      ],
+      "calendarized_months": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-G-201",
+          "month": "2026-09",
+          "days_covered": 30,
+          "days_in_month": 30,
+          "bill_total_days": 30,
+          "weight": 1.0,
+          "allocated_value": 4359.6,
+          "unit": "therms"
+        }
+      ],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 1,
+        "quarantined_count": 0,
+        "warning_count": 1,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "923a01c193c3c806a493a175f0a6f72d95b4501764ff91cb1c72a3585f260604"
+  },
+  {
+    "id": "ING-12",
+    "category": "Ingestion & Quarantine",
+    "title": "Incompatible unit (gallons on ELECTRIC meter) and inverted dates quarantined",
+    "fn": "process_ingestion_batch",
+    "input": {
+      "rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-30",
+          "to_date": "2026-09-01",
+          "consumption_value": 50000,
+          "consumption_unit": "gallons"
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "mode": "partial_quarantine",
+      "idempotency_key": "k-12"
+    },
+    "expected": {
+      "status": "rejected_empty",
+      "http_status": 422,
+      "idempotency_key": "k-12",
+      "payload_sha256": "8191c6319d5d7148faae8fb3bef568c2c1081ca5b7bd57ca5ea4625142b9754a",
+      "replayed": false,
+      "mode": "partial_quarantine",
+      "committed_rows": [],
+      "quarantined_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-09-30",
+          "to_date": "2026-09-01",
+          "raw_value": 50000,
+          "raw_unit": "gallons",
+          "errors": [
+            {
+              "code": "INVERTED_DATE_RANGE",
+              "message": "to_date (2026-09-01) precedes from_date (2026-09-30).",
+              "remediation": "Swap or correct billing start and end dates."
+            },
+            {
+              "code": "INCOMPATIBLE_UNIT",
+              "message": "Unit 'gallons' is invalid for ELECTRIC meter 'CONED-E-101'.",
+              "remediation": "Use one of: kbtu, kwh, mwh."
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "calendarized_months": [],
+      "summary": {
+        "total_rows": 1,
+        "committed_count": 0,
+        "quarantined_count": 1,
+        "warning_count": 0,
+        "exact_duplicates": 0,
+        "overlapping_rebills": 0,
+        "conservation_delta": 0.0
+      }
+    },
+    "python_sha256": "9187375d886589bb3cae7cde967ed87939459e783928370c983e47c57666e12b"
+  },
+  {
+    "id": "ING-13",
+    "category": "Ingestion & Quarantine",
+    "title": "Celery/SQS retry with same Idempotency-Key & payload returns cached HTTP 200 replay",
+    "fn": "idempotency_replay",
+    "input": {
+      "first_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_181bay",
+          "meter_number": "TH-E-401",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 72000,
+          "consumption_unit": "kwh",
+          "billing_amount": 9800
+        }
+      ],
+      "second_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_181bay",
+          "meter_number": "TH-E-401",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 72000,
+          "consumption_unit": "kwh",
+          "billing_amount": 9800
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "idempotency_key": "idem-retry-13"
+    },
+    "expected": {
+      "http_status": 200,
+      "replayed": true,
+      "committed_count": 1,
+      "payload_sha256": "8a038b5eae09cf013908e5c6e7cb987df20995252a234ed6f4339ff124e2b2eb"
+    },
+    "python_sha256": "4f030f2e90f5421e13325eaf8a0e4af6ff2bc329a979c077b55efddc6064c76b"
+  },
+  {
+    "id": "ING-14",
+    "category": "Ingestion & Quarantine",
+    "title": "Reusing Idempotency-Key with modified payload returns HTTP 409 Conflict",
+    "fn": "idempotency_replay",
+    "input": {
+      "first_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_181bay",
+          "meter_number": "TH-E-401",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 72000,
+          "consumption_unit": "kwh",
+          "billing_amount": 9800
+        }
+      ],
+      "second_rows": [
+        {
+          "row_number": 1,
+          "property_token": "p_181bay",
+          "meter_number": "TH-E-401",
+          "from_date": "2026-09-01",
+          "to_date": "2026-09-30",
+          "consumption_value": 79999,
+          "consumption_unit": "kwh",
+          "billing_amount": 9800
+        }
+      ],
+      "meters_registry": {
+        "CONED-E-101": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "USD",
+          "expected_daily_base": 3000.0
+        },
+        "CONED-G-201": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "FUELS",
+          "billing_currency": "USD",
+          "expected_daily_base": 150.0
+        },
+        "CONED-S-301": {
+          "property_token": "p_733third",
+          "legacy_space_token": "s_733third",
+          "meter_type": "DISTRICT_ENERGY",
+          "billing_currency": "USD",
+          "expected_daily_base": 25000.0
+        },
+        "TH-E-401": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "ELECTRIC",
+          "billing_currency": "CAD",
+          "expected_daily_base": 2400.0
+        },
+        "WAT-W-501": {
+          "property_token": "p_181bay",
+          "legacy_space_token": "s_181bay",
+          "meter_type": "WATER",
+          "billing_currency": "CAD",
+          "expected_daily_base": 4000.0
+        }
+      },
+      "existing_readings": [
+        {
+          "meter_number": "CONED-E-101",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 92000.0
+        },
+        {
+          "meter_number": "CONED-G-201",
+          "from_date": "2026-08-01",
+          "to_date": "2026-08-31",
+          "consumption_value": 4500.0
+        }
+      ],
+      "idempotency_key": "idem-conflict-14"
+    },
+    "expected": {
+      "http_status": 409,
+      "replayed": false,
+      "status": "conflict",
+      "error": "Idempotency-Key already used with a different payload"
+    },
+    "python_sha256": "c8c41b349bbcb703baeb4623d353f1172f84c74c1f0df759a4fe5dc9883cf162"
+  },
+  {
+    "id": "DAG-01",
+    "category": "Reactive DAG & Emissions",
+    "title": "Initial emissions enforce REC exclusion on estimated kWh (80,000 kWh blocked)",
+    "fn": "compute_property_emissions",
+    "input": {
+      "prop": {
+        "property_token": "p_733third",
+        "property_name": "733 Third Avenue",
+        "sub_portfolio_token": "sub_fund_north",
+        "grid_subregion": "NYCW",
+        "area_value": 410000.0,
+        "landlord_area_share": 0.35,
+        "lease_type": "NET",
+        "lifecycle_status": "STANDING_ASSET",
+        "meters": [
+          {
+            "meter_number": "CONED-E-101",
+            "meter_type": "ELECTRIC",
+            "access_type": "LANDLORD",
+            "utility_provider": "Con Edison",
+            "unit_types_assigned_to": [
+              "Common Area"
+            ],
+            "total_serviced_area_value": 143500.0,
+            "actual_consumption": 900000.0,
+            "estimated_consumption": 120000.0,
+            "rec_covered_kwh": 980000.0,
+            "max_gap_days": 14,
+            "days_since_last_reading": 68,
+            "is_estimated_meter": false
+          },
+          {
+            "meter_number": "CONED-E-102",
+            "meter_type": "ELECTRIC",
+            "access_type": "LANDLORD",
+            "utility_provider": "Con Edison",
+            "unit_types_assigned_to": [
+              "Leased"
+            ],
+            "total_serviced_area_value": 266500.0,
+            "actual_consumption": 600000.0,
+            "estimated_consumption": 0.0,
+            "rec_covered_kwh": 0.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 15,
+            "is_estimated_meter": false
+          },
+          {
+            "meter_number": "CONED-G-201",
+            "meter_type": "FUELS",
+            "access_type": "SHARED",
+            "utility_provider": "Con Edison",
+            "unit_types_assigned_to": [
+              "Common Area",
+              "Leased"
+            ],
+            "total_serviced_area_value": 410000.0,
+            "actual_consumption": 25000.0,
+            "estimated_consumption": 0.0,
+            "rec_covered_kwh": 0.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 18,
+            "is_estimated_meter": false
+          }
+        ]
+      },
+      "supplier_factors": []
+    },
+    "expected": {
+      "property_token": "p_733third",
+      "location_based": {
+        "scope_1": 46.47,
+        "scope_2": 468.02,
+        "scope_3": 86.3,
+        "total": 600.79
+      },
+      "market_based": {
+        "scope_1": 46.47,
+        "scope_2": 208.01,
+        "scope_3": 86.3,
+        "total": 340.78
+      },
+      "applied_supplier_factors": [],
+      "rec_blocked_estimated_kwh": 80000.0
+    },
+    "python_sha256": "79a654253eb0aa4ab7e81ebf8b6de38abf95251122bbcaa9cfb920a7f77b8079"
+  },
+  {
+    "id": "DAG-02",
+    "category": "Reactive DAG & Emissions",
+    "title": "Initial alerts catch Net-LL-on-Tenant, Meter Gap (>1d), and New Data Missing (>60d)",
+    "fn": "evaluate_property_alerts",
+    "input": {
+      "prop": {
+        "property_token": "p_733third",
+        "property_name": "733 Third Avenue",
+        "sub_portfolio_token": "sub_fund_north",
+        "grid_subregion": "NYCW",
+        "area_value": 410000.0,
+        "landlord_area_share": 0.35,
+        "lease_type": "NET",
+        "lifecycle_status": "STANDING_ASSET",
+        "meters": [
+          {
+            "meter_number": "CONED-E-101",
+            "meter_type": "ELECTRIC",
+            "access_type": "LANDLORD",
+            "utility_provider": "Con Edison",
+            "unit_types_assigned_to": [
+              "Common Area"
+            ],
+            "total_serviced_area_value": 143500.0,
+            "actual_consumption": 900000.0,
+            "estimated_consumption": 120000.0,
+            "rec_covered_kwh": 980000.0,
+            "max_gap_days": 14,
+            "days_since_last_reading": 68,
+            "is_estimated_meter": false
+          },
+          {
+            "meter_number": "CONED-E-102",
+            "meter_type": "ELECTRIC",
+            "access_type": "LANDLORD",
+            "utility_provider": "Con Edison",
+            "unit_types_assigned_to": [
+              "Leased"
+            ],
+            "total_serviced_area_value": 266500.0,
+            "actual_consumption": 600000.0,
+            "estimated_consumption": 0.0,
+            "rec_covered_kwh": 0.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 15,
+            "is_estimated_meter": false
+          },
+          {
+            "meter_number": "CONED-G-201",
+            "meter_type": "FUELS",
+            "access_type": "SHARED",
+            "utility_provider": "Con Edison",
+            "unit_types_assigned_to": [
+              "Common Area",
+              "Leased"
+            ],
+            "total_serviced_area_value": 410000.0,
+            "actual_consumption": 25000.0,
+            "estimated_consumption": 0.0,
+            "rec_covered_kwh": 0.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 18,
+            "is_estimated_meter": false
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "alert_code": "METER_ASSIGNMENT_NET_LL_ON_TENANT",
+        "property_token": "p_733third",
+        "meter_number": "CONED-E-102",
+        "status": "Active",
+        "detail": "Net lease landlord meter CONED-E-102 assigned to tenant space (Leased)."
+      },
+      {
+        "alert_code": "METER_DATA_GAP",
+        "property_token": "p_733third",
+        "meter_number": "CONED-E-101",
+        "status": "Active",
+        "detail": "Gap of 14 days (>1 day threshold) on meter CONED-E-101."
+      },
+      {
+        "alert_code": "NEW_DATA_MISSING",
+        "property_token": "p_733third",
+        "meter_number": "CONED-E-101",
+        "status": "Active",
+        "detail": "No new readings for 68 days (>60 day threshold)."
+      }
+    ],
+    "python_sha256": "457322ba25be0dd1c0b51325abcd7c2e274c6692dd63dc9ffc7bb95d731cce7c"
+  },
+  {
+    "id": "DAG-03",
+    "category": "Reactive DAG & Emissions",
+    "title": "Initial alerts catch Gross Lease <100% spatial coverage on 181 Bay Street",
+    "fn": "evaluate_property_alerts",
+    "input": {
+      "prop": {
+        "property_token": "p_181bay",
+        "property_name": "181 Bay Street (Toronto)",
+        "sub_portfolio_token": "sub_fund_canada",
+        "grid_subregion": "ONTARIO",
+        "area_value": 520000.0,
+        "landlord_area_share": 0.4,
+        "lease_type": "GROSS",
+        "lifecycle_status": "NEW_DEVELOPMENT",
+        "meters": [
+          {
+            "meter_number": "TH-E-401",
+            "meter_type": "ELECTRIC",
+            "access_type": "SHARED",
+            "utility_provider": "Toronto Hydro",
+            "unit_types_assigned_to": [
+              "Common Area",
+              "Leased"
+            ],
+            "total_serviced_area_value": 420000.0,
+            "actual_consumption": 1200000.0,
+            "estimated_consumption": 0.0,
+            "rec_covered_kwh": 200000.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 10,
+            "is_estimated_meter": false
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "alert_code": "METER_ASSIGNMENT_GROSS_COVERAGE",
+        "property_token": "p_181bay",
+        "meter_number": "*",
+        "status": "Active",
+        "detail": "Gross lease spatial coverage is 80.77% (<100% required)."
+      }
+    ],
+    "python_sha256": "0237cc91da70c582b508e00c1f6b126bb8f0f1dc475314f4e6b81c552c4e765e"
+  },
+  {
+    "id": "DAG-04",
+    "category": "Reactive DAG & Emissions",
+    "title": "Initial alerts catch Net-Tenant-on-Common-Area on LoDo Denver",
+    "fn": "evaluate_property_alerts",
+    "input": {
+      "prop": {
+        "property_token": "p_lodo",
+        "property_name": "LoDo Innovation Hub (Denver)",
+        "sub_portfolio_token": "sub_fund_west",
+        "grid_subregion": "RMPA",
+        "area_value": 215000.0,
+        "landlord_area_share": 0.5,
+        "lease_type": "NET",
+        "lifecycle_status": "STANDING_ASSET",
+        "meters": [
+          {
+            "meter_number": "XCEL-E-601",
+            "meter_type": "ELECTRIC",
+            "access_type": "TENANT",
+            "utility_provider": "Xcel Energy",
+            "unit_types_assigned_to": [
+              "Common Area"
+            ],
+            "total_serviced_area_value": 95000.0,
+            "actual_consumption": 450000.0,
+            "estimated_consumption": 50000.0,
+            "rec_covered_kwh": 0.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 14,
+            "is_estimated_meter": false
+          }
+        ]
+      }
+    },
+    "expected": [
+      {
+        "alert_code": "METER_ASSIGNMENT_NET_TN_ON_COMMON",
+        "property_token": "p_lodo",
+        "meter_number": "XCEL-E-601",
+        "status": "Active",
+        "detail": "Net lease tenant meter XCEL-E-601 assigned to Common Area."
+      }
+    ],
+    "python_sha256": "b9b341460d45e3d87632c55638e0af6fe91648c4c69f91f3b777519385d1710a"
+  },
+  {
+    "id": "DAG-05",
+    "category": "Reactive DAG & Emissions",
+    "title": "BILL_UPLOADED invalidates 5P estimates and auto-resolves Gap + Missing alerts in 18ms (1/4 props dirty)",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "BILL_UPLOADED",
+        "property_token": "p_733third",
+        "meter_number": "CONED-E-101",
+        "added_actual_consumption": 125000.0
+      }
+    },
+    "expected": {
+      "mutation_type": "BILL_UPLOADED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 1,
+      "skipped_property_count": 3,
+      "dirty_properties": [
+        "p_733third"
+      ],
+      "dirty_stages": [
+        "calendarize_meter_series",
+        "invalidate_overlapping_5p_estimates",
+        "recompute_scope_1_2_3",
+        "reevaluate_qaqc_alerts",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "property:p_733third:data_coverage",
+        "property:p_733third:emissions",
+        "sub_portfolio:sub_fund_north:consumption_emissions"
+      ],
+      "property_deltas": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "before_location_total": 600.79,
+          "after_location_total": 602.24,
+          "location_unchanged": false,
+          "before_market_total": 340.78,
+          "after_market_total": 321.46,
+          "market_shift_pct": -5.67,
+          "triggers_5pct_restatement_notice": true,
+          "rec_blocked_estimated_kwh": 0.0,
+          "lifecycle_status": "STANDING_ASSET"
+        }
+      ],
+      "auto_resolved_alerts": [
+        {
+          "alert_code": "METER_DATA_GAP",
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "status": "Auto-Resolved",
+          "detail": "Gap of 14 days (>1 day threshold) on meter CONED-E-101.",
+          "resolution_latency_ms": 18
+        },
+        {
+          "alert_code": "NEW_DATA_MISSING",
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-101",
+          "status": "Auto-Resolved",
+          "detail": "No new readings for 68 days (>60 day threshold).",
+          "resolution_latency_ms": 18
+        }
+      ],
+      "new_active_alerts": [],
+      "outbox_events": [
+        {
+          "event_type": "cambio.bill_uploaded.recomputed",
+          "aggregate_token": "p_733third",
+          "invalidated_caches": [
+            "property:p_733third:emissions",
+            "property:p_733third:data_coverage",
+            "sub_portfolio:sub_fund_north:consumption_emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": true
+        }
+      ]
+    },
+    "python_sha256": "6a8d5e4328c8e466efe91fb2b5ac079821012375e46f8d0109fc0cd3c3fd64a3"
+  },
+  {
+    "id": "DAG-06",
+    "category": "Reactive DAG & Emissions",
+    "title": "Dec 2026 SUPPLIER_FACTOR_SAVED updates ONLY matching fund+provider market-based Scope 2 (location untouched) & triggers >5% restatement",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "SUPPLIER_FACTOR_SAVED",
+        "sub_portfolio_token": "sub_fund_north",
+        "utility_provider": "Con Edison",
+        "factor_kg_co2e_per_kwh": 0.145,
+        "source_name": "ConEd 2026 Clean Tariff"
+      }
+    },
+    "expected": {
+      "mutation_type": "SUPPLIER_FACTOR_SAVED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 2,
+      "skipped_property_count": 2,
+      "dirty_properties": [
+        "p_500madison",
+        "p_733third"
+      ],
+      "dirty_stages": [
+        "match_fund_provider_meters",
+        "recompute_market_based_scope_2_only",
+        "check_5pct_restatement_materiality",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "property:p_500madison:emissions",
+        "property:p_733third:emissions",
+        "sub_portfolio:sub_fund_north:consumption_emissions"
+      ],
+      "property_deltas": [
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "before_location_total": 231.12,
+          "after_location_total": 231.12,
+          "location_unchanged": true,
+          "before_market_total": 231.12,
+          "after_market_total": 116.0,
+          "market_shift_pct": -49.81,
+          "triggers_5pct_restatement_notice": true,
+          "rec_blocked_estimated_kwh": 0.0,
+          "lifecycle_status": "STANDING_ASSET"
+        },
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "before_location_total": 600.79,
+          "after_location_total": 600.79,
+          "location_unchanged": true,
+          "before_market_total": 340.78,
+          "after_market_total": 254.44,
+          "market_shift_pct": -25.34,
+          "triggers_5pct_restatement_notice": true,
+          "rec_blocked_estimated_kwh": 80000.0,
+          "lifecycle_status": "STANDING_ASSET"
+        }
+      ],
+      "auto_resolved_alerts": [],
+      "new_active_alerts": [],
+      "outbox_events": [
+        {
+          "event_type": "cambio.supplier_factor_saved.recomputed",
+          "aggregate_token": "p_500madison",
+          "invalidated_caches": [
+            "sub_portfolio:sub_fund_north:consumption_emissions",
+            "property:p_500madison:emissions",
+            "property:p_733third:emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": true
+        },
+        {
+          "event_type": "cambio.supplier_factor_saved.recomputed",
+          "aggregate_token": "p_733third",
+          "invalidated_caches": [
+            "sub_portfolio:sub_fund_north:consumption_emissions",
+            "property:p_500madison:emissions",
+            "property:p_733third:emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": true
+        }
+      ]
+    },
+    "python_sha256": "909067e360ec4fbcdffda578ec7b901eb8d203f4713db2f3b9e7fdf1b89ef998"
+  },
+  {
+    "id": "DAG-07",
+    "category": "Reactive DAG & Emissions",
+    "title": "Small SUPPLIER_FACTOR_SAVED (<5% shift) does NOT trigger restatement notice",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "SUPPLIER_FACTOR_SAVED",
+        "sub_portfolio_token": "sub_fund_north",
+        "utility_provider": "Con Edison",
+        "factor_kg_co2e_per_kwh": 0.285,
+        "source_name": "ConEd Minor Revision"
+      }
+    },
+    "expected": {
+      "mutation_type": "SUPPLIER_FACTOR_SAVED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 2,
+      "skipped_property_count": 2,
+      "dirty_properties": [
+        "p_500madison",
+        "p_733third"
+      ],
+      "dirty_stages": [
+        "match_fund_provider_meters",
+        "recompute_market_based_scope_2_only",
+        "check_5pct_restatement_materiality",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "property:p_500madison:emissions",
+        "property:p_733third:emissions",
+        "sub_portfolio:sub_fund_north:consumption_emissions"
+      ],
+      "property_deltas": [
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "before_location_total": 231.12,
+          "after_location_total": 231.12,
+          "location_unchanged": true,
+          "before_market_total": 231.12,
+          "after_market_total": 228.0,
+          "market_shift_pct": -1.35,
+          "triggers_5pct_restatement_notice": false,
+          "rec_blocked_estimated_kwh": 0.0,
+          "lifecycle_status": "STANDING_ASSET"
+        },
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "before_location_total": 600.79,
+          "after_location_total": 600.79,
+          "location_unchanged": true,
+          "before_market_total": 340.78,
+          "after_market_total": 338.44,
+          "market_shift_pct": -0.69,
+          "triggers_5pct_restatement_notice": false,
+          "rec_blocked_estimated_kwh": 80000.0,
+          "lifecycle_status": "STANDING_ASSET"
+        }
+      ],
+      "auto_resolved_alerts": [],
+      "new_active_alerts": [],
+      "outbox_events": [
+        {
+          "event_type": "cambio.supplier_factor_saved.recomputed",
+          "aggregate_token": "p_500madison",
+          "invalidated_caches": [
+            "sub_portfolio:sub_fund_north:consumption_emissions",
+            "property:p_500madison:emissions",
+            "property:p_733third:emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": false
+        },
+        {
+          "event_type": "cambio.supplier_factor_saved.recomputed",
+          "aggregate_token": "p_733third",
+          "invalidated_caches": [
+            "sub_portfolio:sub_fund_north:consumption_emissions",
+            "property:p_500madison:emissions",
+            "property:p_733third:emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": false
+        }
+      ]
+    },
+    "python_sha256": "da4f907867f73b0482837bf2e6ea799c516fb8fd36e666c0deff80f426c6671d"
+  },
+  {
+    "id": "DAG-08",
+    "category": "Reactive DAG & Emissions",
+    "title": "SMA_UPDATED flipping CONED-E-102 to TENANT shifts Scope 2 -> Scope 3 Cat 13 and auto-resolves Net-LL alert",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "SMA_UPDATED",
+        "property_token": "p_733third",
+        "meter_number": "CONED-E-102",
+        "new_access_type": "TENANT"
+      }
+    },
+    "expected": {
+      "mutation_type": "SMA_UPDATED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 1,
+      "skipped_property_count": 3,
+      "dirty_properties": [
+        "p_733third"
+      ],
+      "dirty_stages": [
+        "recompute_landlord_tenant_proration",
+        "recompute_scope_1_2_3",
+        "reevaluate_meter_assignment_alerts",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "property:p_733third:emissions",
+        "property:p_733third:meters",
+        "sub_portfolio:sub_fund_north:consumption_emissions"
+      ],
+      "property_deltas": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "before_location_total": 600.79,
+          "after_location_total": 600.79,
+          "location_unchanged": true,
+          "before_market_total": 340.78,
+          "after_market_total": 340.78,
+          "market_shift_pct": 0.0,
+          "triggers_5pct_restatement_notice": false,
+          "rec_blocked_estimated_kwh": 80000.0,
+          "lifecycle_status": "STANDING_ASSET"
+        }
+      ],
+      "auto_resolved_alerts": [
+        {
+          "alert_code": "METER_ASSIGNMENT_NET_LL_ON_TENANT",
+          "property_token": "p_733third",
+          "meter_number": "CONED-E-102",
+          "status": "Auto-Resolved",
+          "detail": "Net lease landlord meter CONED-E-102 assigned to tenant space (Leased).",
+          "resolution_latency_ms": 18
+        }
+      ],
+      "new_active_alerts": [],
+      "outbox_events": [
+        {
+          "event_type": "cambio.sma_updated.recomputed",
+          "aggregate_token": "p_733third",
+          "invalidated_caches": [
+            "property:p_733third:meters",
+            "property:p_733third:emissions",
+            "sub_portfolio:sub_fund_north:consumption_emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": false
+        }
+      ]
+    },
+    "python_sha256": "69f787dc082285e29c43b81951c548be941d47a9792826e3430a792493750491"
+  },
+  {
+    "id": "DAG-09",
+    "category": "Reactive DAG & Emissions",
+    "title": "SMA_UPDATED flipping XCEL-E-601 to LANDLORD resolves Net-Tenant-on-Common alert on Denver asset",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "SMA_UPDATED",
+        "property_token": "p_lodo",
+        "meter_number": "XCEL-E-601",
+        "new_access_type": "LANDLORD"
+      }
+    },
+    "expected": {
+      "mutation_type": "SMA_UPDATED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 1,
+      "skipped_property_count": 3,
+      "dirty_properties": [
+        "p_lodo"
+      ],
+      "dirty_stages": [
+        "recompute_landlord_tenant_proration",
+        "recompute_scope_1_2_3",
+        "reevaluate_meter_assignment_alerts",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "property:p_lodo:emissions",
+        "property:p_lodo:meters",
+        "sub_portfolio:sub_fund_west:consumption_emissions"
+      ],
+      "property_deltas": [
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "before_location_total": 256.25,
+          "after_location_total": 256.25,
+          "location_unchanged": true,
+          "before_market_total": 256.25,
+          "after_market_total": 256.25,
+          "market_shift_pct": 0.0,
+          "triggers_5pct_restatement_notice": false,
+          "rec_blocked_estimated_kwh": 0.0,
+          "lifecycle_status": "STANDING_ASSET"
+        }
+      ],
+      "auto_resolved_alerts": [
+        {
+          "alert_code": "METER_ASSIGNMENT_NET_TN_ON_COMMON",
+          "property_token": "p_lodo",
+          "meter_number": "XCEL-E-601",
+          "status": "Auto-Resolved",
+          "detail": "Net lease tenant meter XCEL-E-601 assigned to Common Area.",
+          "resolution_latency_ms": 18
+        }
+      ],
+      "new_active_alerts": [],
+      "outbox_events": [
+        {
+          "event_type": "cambio.sma_updated.recomputed",
+          "aggregate_token": "p_lodo",
+          "invalidated_caches": [
+            "property:p_lodo:meters",
+            "property:p_lodo:emissions",
+            "sub_portfolio:sub_fund_west:consumption_emissions"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": false
+        }
+      ]
+    },
+    "python_sha256": "004ceb526a8d2245619245d7905d3e60401fb384182f20009f1bbc8e27e57c41"
+  },
+  {
+    "id": "DAG-10",
+    "category": "Reactive DAG & Emissions",
+    "title": "LIFECYCLE_PERIOD_UPDATED promotes 181 Bay Street to STANDING_ASSET & invalidates cert/rating caches only",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "LIFECYCLE_PERIOD_UPDATED",
+        "property_token": "p_181bay",
+        "new_lifecycle_status": "STANDING_ASSET"
+      }
+    },
+    "expected": {
+      "mutation_type": "LIFECYCLE_PERIOD_UPDATED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 1,
+      "skipped_property_count": 3,
+      "dirty_properties": [
+        "p_181bay"
+      ],
+      "dirty_stages": [
+        "update_standing_asset_denominator",
+        "recompute_asset_status_and_cert_ratios",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "sub_portfolio:sub_fund_canada:asset_status",
+        "sub_portfolio:sub_fund_canada:building_certifications",
+        "sub_portfolio:sub_fund_canada:energy_ratings"
+      ],
+      "property_deltas": [
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "before_location_total": 36.0,
+          "after_location_total": 36.0,
+          "location_unchanged": true,
+          "before_market_total": 30.0,
+          "after_market_total": 30.0,
+          "market_shift_pct": 0.0,
+          "triggers_5pct_restatement_notice": false,
+          "rec_blocked_estimated_kwh": 0.0,
+          "lifecycle_status": "STANDING_ASSET"
+        }
+      ],
+      "auto_resolved_alerts": [],
+      "new_active_alerts": [],
+      "outbox_events": [
+        {
+          "event_type": "cambio.lifecycle_period_updated.recomputed",
+          "aggregate_token": "p_181bay",
+          "invalidated_caches": [
+            "sub_portfolio:sub_fund_canada:asset_status",
+            "sub_portfolio:sub_fund_canada:building_certifications",
+            "sub_portfolio:sub_fund_canada:energy_ratings"
+          ],
+          "sync_lag_ms": 18,
+          "legacy_sync_lag_ms": 86400000,
+          "triggers_5pct_restatement_notice": false
+        }
+      ]
+    },
+    "python_sha256": "612d5c1f3416c2642a313d11080c7200e43d98d1495dfa195be6925c9a0e3066"
+  },
+  {
+    "id": "DAG-11",
+    "category": "Reactive DAG & Emissions",
+    "title": "Ontario clean grid (0.03 kg/kWh) computes low location-based Scope 2 with Shared 40/60 floor-area split",
+    "fn": "compute_property_emissions",
+    "input": {
+      "prop": {
+        "property_token": "p_181bay",
+        "property_name": "181 Bay Street (Toronto)",
+        "sub_portfolio_token": "sub_fund_canada",
+        "grid_subregion": "ONTARIO",
+        "area_value": 520000.0,
+        "landlord_area_share": 0.4,
+        "lease_type": "GROSS",
+        "lifecycle_status": "NEW_DEVELOPMENT",
+        "meters": [
+          {
+            "meter_number": "TH-E-401",
+            "meter_type": "ELECTRIC",
+            "access_type": "SHARED",
+            "utility_provider": "Toronto Hydro",
+            "unit_types_assigned_to": [
+              "Common Area",
+              "Leased"
+            ],
+            "total_serviced_area_value": 420000.0,
+            "actual_consumption": 1200000.0,
+            "estimated_consumption": 0.0,
+            "rec_covered_kwh": 200000.0,
+            "max_gap_days": 0,
+            "days_since_last_reading": 10,
+            "is_estimated_meter": false
+          }
+        ]
+      },
+      "supplier_factors": []
+    },
+    "expected": {
+      "property_token": "p_181bay",
+      "location_based": {
+        "scope_1": 0.0,
+        "scope_2": 14.4,
+        "scope_3": 21.6,
+        "total": 36.0
+      },
+      "market_based": {
+        "scope_1": 0.0,
+        "scope_2": 12.0,
+        "scope_3": 18.0,
+        "total": 30.0
+      },
+      "applied_supplier_factors": [],
+      "rec_blocked_estimated_kwh": 0.0
+    },
+    "python_sha256": "5f3d1926fb3324dbac8bfbb9baafd6109402031f09f29faf1c4df09df060d514"
+  },
+  {
+    "id": "DAG-12",
+    "category": "Reactive DAG & Emissions",
+    "title": "SUPPLIER_FACTOR_SAVED for unmatched provider touches 0/4 properties (zero wasted recompute)",
+    "fn": "resolve_mutation_dag",
+    "input": {
+      "portfolio": [
+        {
+          "property_token": "p_733third",
+          "property_name": "733 Third Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 410000.0,
+          "landlord_area_share": 0.35,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-101",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 143500.0,
+              "actual_consumption": 900000.0,
+              "estimated_consumption": 120000.0,
+              "rec_covered_kwh": 980000.0,
+              "max_gap_days": 14,
+              "days_since_last_reading": 68,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-E-102",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Leased"
+              ],
+              "total_serviced_area_value": 266500.0,
+              "actual_consumption": 600000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 15,
+              "is_estimated_meter": false
+            },
+            {
+              "meter_number": "CONED-G-201",
+              "meter_type": "FUELS",
+              "access_type": "SHARED",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 410000.0,
+              "actual_consumption": 25000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 18,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_181bay",
+          "property_name": "181 Bay Street (Toronto)",
+          "sub_portfolio_token": "sub_fund_canada",
+          "grid_subregion": "ONTARIO",
+          "area_value": 520000.0,
+          "landlord_area_share": 0.4,
+          "lease_type": "GROSS",
+          "lifecycle_status": "NEW_DEVELOPMENT",
+          "meters": [
+            {
+              "meter_number": "TH-E-401",
+              "meter_type": "ELECTRIC",
+              "access_type": "SHARED",
+              "utility_provider": "Toronto Hydro",
+              "unit_types_assigned_to": [
+                "Common Area",
+                "Leased"
+              ],
+              "total_serviced_area_value": 420000.0,
+              "actual_consumption": 1200000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 200000.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 10,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_500madison",
+          "property_name": "500 Madison Avenue",
+          "sub_portfolio_token": "sub_fund_north",
+          "grid_subregion": "NYCW",
+          "area_value": 360000.0,
+          "landlord_area_share": 0.3,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "CONED-E-501",
+              "meter_type": "ELECTRIC",
+              "access_type": "LANDLORD",
+              "utility_provider": "Con Edison",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 108000.0,
+              "actual_consumption": 800000.0,
+              "estimated_consumption": 0.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 20,
+              "is_estimated_meter": false
+            }
+          ]
+        },
+        {
+          "property_token": "p_lodo",
+          "property_name": "LoDo Innovation Hub (Denver)",
+          "sub_portfolio_token": "sub_fund_west",
+          "grid_subregion": "RMPA",
+          "area_value": 215000.0,
+          "landlord_area_share": 0.5,
+          "lease_type": "NET",
+          "lifecycle_status": "STANDING_ASSET",
+          "meters": [
+            {
+              "meter_number": "XCEL-E-601",
+              "meter_type": "ELECTRIC",
+              "access_type": "TENANT",
+              "utility_provider": "Xcel Energy",
+              "unit_types_assigned_to": [
+                "Common Area"
+              ],
+              "total_serviced_area_value": 95000.0,
+              "actual_consumption": 450000.0,
+              "estimated_consumption": 50000.0,
+              "rec_covered_kwh": 0.0,
+              "max_gap_days": 0,
+              "days_since_last_reading": 14,
+              "is_estimated_meter": false
+            }
+          ]
+        }
+      ],
+      "supplier_factors": [],
+      "mutation": {
+        "type": "SUPPLIER_FACTOR_SAVED",
+        "sub_portfolio_token": "sub_fund_canada",
+        "utility_provider": "Hydro-Quebec",
+        "factor_kg_co2e_per_kwh": 0.002
+      }
+    },
+    "expected": {
+      "mutation_type": "SUPPLIER_FACTOR_SAVED",
+      "total_portfolio_properties": 4,
+      "dirty_property_count": 0,
+      "skipped_property_count": 4,
+      "dirty_properties": [],
+      "dirty_stages": [
+        "match_fund_provider_meters",
+        "recompute_market_based_scope_2_only",
+        "check_5pct_restatement_materiality",
+        "emit_outbox_read_model"
+      ],
+      "invalidated_caches": [
+        "sub_portfolio:sub_fund_canada:consumption_emissions"
+      ],
+      "property_deltas": [],
+      "auto_resolved_alerts": [],
+      "new_active_alerts": [],
+      "outbox_events": []
+    },
+    "python_sha256": "7811ce3fcea7267c8acf8d5da963b71ab80c21832b143e3956acbd702b1258f8"
+  },
+  {
+    "id": "PAG-01",
+    "category": "Pagination & Sync",
+    "title": "Mid-sync INSERT causes OFFSET (DESC) to duplicate row 104 while Keyset delivers exact-once integrity",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "insert",
+          "row": {
+            "id": 107,
+            "modified": "2026-12-20T10:06:00Z"
+          }
+        }
+      ],
+      "page_size": 3,
+      "order_desc": true
+    },
+    "expected": {
+      "page_size": 3,
+      "expected_row_count": 7,
+      "offset": {
+        "seen_ids": [
+          106,
+          105,
+          104,
+          104,
+          103,
+          102,
+          101
+        ],
+        "duplicate_ids": [
+          104
+        ],
+        "skipped_ids": [
+          107
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMjowMFoiLCJpIjoxMDN9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "a50a6eaa0845278872e2e93a909bbde70723299dd0eec4edeae19c4f92466f8f"
+  },
+  {
+    "id": "PAG-02",
+    "category": "Pagination & Sync",
+    "title": "Mid-sync DELETE of row 106 causes OFFSET (DESC) to SKIP row 103 silently while Keyset loses 0 rows",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "delete",
+          "id": 106
+        }
+      ],
+      "page_size": 3,
+      "order_desc": true
+    },
+    "expected": {
+      "page_size": 3,
+      "expected_row_count": 5,
+      "offset": {
+        "seen_ids": [
+          106,
+          105,
+          104,
+          102,
+          101
+        ],
+        "duplicate_ids": [],
+        "skipped_ids": [
+          103
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMjowMFoiLCJpIjoxMDN9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "64d9ef14db1c18403fb0011329db342f6c628578601bb845fadb075e5db78cce"
+  },
+  {
+    "id": "PAG-03",
+    "category": "Pagination & Sync",
+    "title": "Mid-sync UPDATE bumps row 101 modified_at -> OFFSET (DESC) duplicates row 104 & skips update; Keyset catches it cleanly",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "update_modified",
+          "id": 101,
+          "new_modified": "2026-12-20T10:09:00Z"
+        }
+      ],
+      "page_size": 3,
+      "order_desc": true
+    },
+    "expected": {
+      "page_size": 3,
+      "expected_row_count": 6,
+      "offset": {
+        "seen_ids": [
+          106,
+          105,
+          104,
+          104,
+          103,
+          102
+        ],
+        "duplicate_ids": [
+          104
+        ],
+        "skipped_ids": [
+          101
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMjowMFoiLCJpIjoxMDN9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          101
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "65e8054647b9cb65327d9743e236cedad70439be47b917bcec536b8c824934bc"
+  },
+  {
+    "id": "PAG-04",
+    "category": "Pagination & Sync",
+    "title": "Mid-sync UPDATE in ASC order shifts row 101 past cursor -> OFFSET (ASC) silently skips row 104!",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "update_modified",
+          "id": 101,
+          "new_modified": "2026-12-20T10:09:00Z"
+        }
+      ],
+      "page_size": 3,
+      "order_desc": false
+    },
+    "expected": {
+      "page_size": 3,
+      "expected_row_count": 6,
+      "offset": {
+        "seen_ids": [
+          101,
+          102,
+          103,
+          105,
+          106,
+          101
+        ],
+        "duplicate_ids": [
+          101
+        ],
+        "skipped_ids": [
+          104
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMjowMFoiLCJpIjoxMDN9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          101
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "0bdf0e0a2b40af03918e71f614222b92062ffede93294f2750b392c2c1950fa8"
+  },
+  {
+    "id": "PAG-05",
+    "category": "Pagination & Sync",
+    "title": "Double burst INSERTs between pages cause OFFSET to duplicate 2 rows; Keyset has 0 duplicates & 0 skips",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "insert",
+          "row": {
+            "id": 107,
+            "modified": "2026-12-20T10:06:00Z"
+          }
+        },
+        {
+          "action": "insert",
+          "row": {
+            "id": 108,
+            "modified": "2026-12-20T10:07:00Z"
+          }
+        }
+      ],
+      "page_size": 2,
+      "order_desc": true
+    },
+    "expected": {
+      "page_size": 2,
+      "expected_row_count": 8,
+      "offset": {
+        "seen_ids": [
+          106,
+          105,
+          106,
+          105,
+          104,
+          103,
+          102,
+          101
+        ],
+        "duplicate_ids": [
+          105,
+          106
+        ],
+        "skipped_ids": [
+          107,
+          108
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMTowMFoiLCJpIjoxMDJ9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "1725c3f6bad714ed459418d25b06fd26f8c22153b894b90a6206a33956eeb224"
+  },
+  {
+    "id": "PAG-06",
+    "category": "Pagination & Sync",
+    "title": "Static table with 0 concurrent writes matches cleanly on both OFFSET and Keyset",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [],
+      "page_size": 3,
+      "order_desc": true
+    },
+    "expected": {
+      "page_size": 3,
+      "expected_row_count": 6,
+      "offset": {
+        "seen_ids": [
+          106,
+          105,
+          104,
+          103,
+          102,
+          101
+        ],
+        "duplicate_ids": [],
+        "skipped_ids": [],
+        "data_loss_or_drift": false
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMjowMFoiLCJpIjoxMDN9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "7a6cdac99f0775ed54d88027ea06f120777ac6d5ecd44cf73668c1653cda57a7"
+  },
+  {
+    "id": "PAG-07",
+    "category": "Pagination & Sync",
+    "title": "Identical timestamps tie-broken strictly by (modified, id) composite keyset cursor",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 1,
+          "modified": "2026-12-20T12:00:00Z"
+        },
+        {
+          "id": 2,
+          "modified": "2026-12-20T12:00:00Z"
+        },
+        {
+          "id": 3,
+          "modified": "2026-12-20T12:00:00Z"
+        },
+        {
+          "id": 4,
+          "modified": "2026-12-20T12:00:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "insert",
+          "row": {
+            "id": 5,
+            "modified": "2026-12-20T12:00:00Z"
+          }
+        }
+      ],
+      "page_size": 2,
+      "order_desc": true
+    },
+    "expected": {
+      "page_size": 2,
+      "expected_row_count": 5,
+      "offset": {
+        "seen_ids": [
+          4,
+          3,
+          3,
+          2,
+          1
+        ],
+        "duplicate_ids": [
+          3
+        ],
+        "skipped_ids": [
+          5
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMjowMDowMFoiLCJpIjoyfQ",
+        "seen_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "5bf0ee02c53e33bfbac032288272539534430e67487f376e77244dcd79d8cbe6"
+  },
+  {
+    "id": "PAG-08",
+    "category": "Pagination & Sync",
+    "title": "Delete + Insert race simultaneously drops and duplicates under OFFSET; Keyset stays exact",
+    "fn": "simulate_concurrent_sync_drift",
+    "input": {
+      "initial_rows": [
+        {
+          "id": 101,
+          "modified": "2026-12-20T10:00:00Z"
+        },
+        {
+          "id": 102,
+          "modified": "2026-12-20T10:01:00Z"
+        },
+        {
+          "id": 103,
+          "modified": "2026-12-20T10:02:00Z"
+        },
+        {
+          "id": 104,
+          "modified": "2026-12-20T10:03:00Z"
+        },
+        {
+          "id": 105,
+          "modified": "2026-12-20T10:04:00Z"
+        },
+        {
+          "id": 106,
+          "modified": "2026-12-20T10:05:00Z"
+        }
+      ],
+      "mid_sync_mutations": [
+        {
+          "action": "delete",
+          "id": 102
+        },
+        {
+          "action": "insert",
+          "row": {
+            "id": 109,
+            "modified": "2026-12-20T10:08:00Z"
+          }
+        }
+      ],
+      "page_size": 3,
+      "order_desc": false
+    },
+    "expected": {
+      "page_size": 3,
+      "expected_row_count": 6,
+      "offset": {
+        "seen_ids": [
+          101,
+          102,
+          103,
+          105,
+          106,
+          109
+        ],
+        "duplicate_ids": [],
+        "skipped_ids": [
+          104
+        ],
+        "data_loss_or_drift": true
+      },
+      "keyset": {
+        "cursor_after_page_1": "eyJtIjoiMjAyNi0xMi0yMFQxMDowMjowMFoiLCJpIjoxMDN9",
+        "seen_ids": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          109
+        ],
+        "unintended_duplicate_ids": [],
+        "skipped_ids": [],
+        "exact_sync_integrity": true
+      }
+    },
+    "python_sha256": "36e7008b4cbec6a346ad4c7572fc4392675a0db16b4464e309b494f96d38a469"
+  },
+  {
+    "id": "PAG-09",
+    "category": "Pagination & Sync",
+    "title": "Keyset cursor base64url round-trip for (2026-12-21T15:30:45+00:00, 74999)",
+    "fn": "cursor_roundtrip",
+    "input": {
+      "modified": "2026-12-21T15:30:45+00:00",
+      "id": 74999
+    },
+    "expected": {
+      "cursor": "eyJtIjoiMjAyNi0xMi0yMVQxNTozMDo0NSswMDowMCIsImkiOjc0OTk5fQ",
+      "decoded_modified": "2026-12-21T15:30:45+00:00",
+      "decoded_id": 74999
+    },
+    "python_sha256": "37d465413eddedb836c90dec83ab1a32d67104b14417dae9e124dc10fb65f9e7"
+  },
+  {
+    "id": "PAG-10",
+    "category": "Pagination & Sync",
+    "title": "Deterministic SHA-256 reading fingerprint matches across Python and TypeScript",
+    "fn": "reading_fingerprint",
+    "input": {
+      "meter_number": "CONED-E-101",
+      "from_date": "2026-08-01",
+      "to_date": "2026-08-31",
+      "normalized_value": 92000.0
+    },
+    "expected": {
+      "fingerprint": "6288ba0a954095a6"
+    },
+    "python_sha256": "914b49f5ca697e2b7753a6b3c6b43b57ecd4e5c7d4afedb46d06536d757ed673"
+  }
+]
